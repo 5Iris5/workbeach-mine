@@ -16,8 +16,9 @@ import {
 } from './hooks'
 import { buildMatrixExportData, exportMatrixPng } from './exportMatrix'
 import {
+  buildHabitRanking,
   buildWeeklyMissed,
-  buildWeeklyRanking,
+  daysInYear,
   evaluateTodayCards,
   findCheckIn,
   isCheckInBeforeTarget,
@@ -27,9 +28,12 @@ import {
 import { HealthGoalsCard } from './components/HealthGoalsCard'
 import { HealthModal, type HealthModalState } from './components/HealthModal'
 import { MonthMatrixCard } from './components/MonthMatrixCard'
+import {
+  WeeklyRankingCard,
+  type RankingPeriod,
+} from './components/WeeklyRankingCard'
 import { TodayCheckInCard } from './components/TodayCheckInCard'
 import { WeeklyMissedCard } from './components/WeeklyMissedCard'
-import { WeeklyRankingCard } from './components/WeeklyRankingCard'
 import './health.css'
 
 export function HealthPage() {
@@ -39,12 +43,44 @@ export function HealthPage() {
     const now = new Date()
     return { year: now.getFullYear(), month: now.getMonth() + 1 }
   })
+  const [rankingPeriod, setRankingPeriod] = useState<RankingPeriod>('week')
   const dayKeys = useMemo(
     () => monthDayKeys(month.year, month.month),
     [month.year, month.month],
   )
-  const from = [weekDays[0].key, dayKeys[0]].sort()[0]
-  const to = [weekDays[6].key, dayKeys[dayKeys.length - 1], today].sort().at(-1)!
+  const rankingRange = useMemo(() => {
+    switch (rankingPeriod) {
+      case 'week':
+        return {
+          from: weekDays[0].key,
+          to: weekDays[6].key,
+          totalDays: 7,
+        }
+      case 'month':
+        return {
+          from: dayKeys[0],
+          to: dayKeys[dayKeys.length - 1],
+          totalDays: dayKeys.length,
+        }
+      case 'year':
+        return {
+          from: `${month.year}-01-01`,
+          to: `${month.year}-12-31`,
+          totalDays: daysInYear(month.year),
+        }
+    }
+  }, [rankingPeriod, weekDays, dayKeys, month.year])
+  const from = [
+    weekDays[0].key,
+    dayKeys[0],
+    ...(rankingPeriod === 'year' ? [rankingRange.from] : []),
+  ].sort()[0]
+  const to = [
+    weekDays[6].key,
+    dayKeys[dayKeys.length - 1],
+    today,
+    ...(rankingPeriod === 'year' ? [rankingRange.to] : []),
+  ].sort().at(-1)!
 
   useHealthHabits()
   const checkInsQuery = useHealthCheckIns(from, to)
@@ -87,7 +123,12 @@ export function HealthPage() {
       )
     : []
   const doneCount = cards.filter((card) => card.done).length
-  const ranking = buildWeeklyRanking(checkIns, weekDays)
+  const ranking = buildHabitRanking(
+    checkIns,
+    rankingRange.from,
+    rankingRange.to,
+    rankingRange.totalDays,
+  )
   const missedRows = buildWeeklyMissed(checkIns, weekDays, today)
 
   function shiftMonth(delta: number) {
@@ -244,7 +285,11 @@ export function HealthPage() {
           <section className="health-card health-loading">加载健康数据…</section>
         )}
         <div className="health-mid">
-          <WeeklyRankingCard rows={ranking} />
+          <WeeklyRankingCard
+            rows={ranking}
+            period={rankingPeriod}
+            onPeriodChange={setRankingPeriod}
+          />
           <WeeklyMissedCard
             rows={missedRows}
             weekDays={weekDays}

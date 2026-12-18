@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { ArrowUpRight, PanelsTopLeft } from 'lucide-react'
 import type { ScheduleCategory } from '@workbeach/shared'
-import { formatTime } from '../../../lib/date'
 import {
   useCreateSchedule,
   useSchedules,
@@ -18,7 +17,6 @@ export function DayScheduleCard({ today }: DayScheduleCardProps) {
   const [draft, setDraft] = useState('')
   const [addCategory, setAddCategory] = useState<DayCategory>('health')
   const [showProgress, setShowProgress] = useState(false)
-  const [now, setNow] = useState(formatTime())
 
   const schedulesQuery = useSchedules({
     date: today,
@@ -42,16 +40,13 @@ export function DayScheduleCard({ today }: DayScheduleCardProps) {
 
   return (
     <section className="panel day-panel">
-      <div className="day-meta">
-        <span>YOUR DAY · {now}</span>
+      <div className="day-heading">
+        <h2 className="panel-title">今日安排</h2>
         <div className="day-actions">
           <button
             type="button"
             className="text-btn"
-            onClick={() => {
-              setShowProgress((value) => !value)
-              setNow(formatTime())
-            }}
+            onClick={() => setShowProgress((value) => !value)}
           >
             <PanelsTopLeft size={12} /> {showProgress ? '隐藏进度' : '显示进度'}
           </button>
@@ -60,7 +55,6 @@ export function DayScheduleCard({ today }: DayScheduleCardProps) {
           </a>
         </div>
       </div>
-      <h2 className="panel-title">今日安排</h2>
 
       {showProgress && schedules.length > 0 && (
         <div className="progress-track">

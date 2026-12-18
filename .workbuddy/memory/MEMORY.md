@@ -31,7 +31,7 @@
 - 下班时间可配置；倒计时样式由实现方按现有 UI 自行规划（被打码区域）。
 - 插画用图片资源，先放占位图。
 - 日程、习惯、打卡：本期今日页只做**静态展示**；完整交互留给后续各自的独立页面。
-- 底部还有三张卡片：学习专注（学习域）、工作进度（自动化任务域）、健康习惯（健康域），同样静态展示。
+- 底部还有三张卡片：学习专注（学习域）、工作进度（自动化任务域）、健康习惯（健康域）。2026-12-18 起「学习专注」已真实关联 `GET /api/focus-sessions/summary?date=today`（显示 `Xh Ym` + 今日完成番茄数，无「占位」标签，点击跳转 `/learning`）；「工作进度」仍为占位；「健康习惯」跳转 `/health`。
 - 「工作」分类的任务归属 04 Work / 自动化（任务）。
 - Quick Note 定位：**桌面便签式的快速捕捉工具**（粘贴到桌面）；其记录时间轴计划独立为 Life 下新增菜单「灵感」（用户提出，待确认后落地）。
 - 05 Efficiency / 记忆 重新定位：不再是简单记忆条目，而是**自动化（任务）与知识库自动运行功能的来源审计面板**——可查看来源、纠正、停用，让记错的内容有处理途径。现有 MemoryItem（content + importance）不足以承载，需重定契约；这会是写操作，且需自动化/知识库暴露来源数据。
@@ -52,6 +52,7 @@
 - 新增实体契约在 `packages/shared/src/entities/`，筛选参数在 `apps/web/src/mocks/handlers/index.ts`，日期/节假日工具在 `apps/web/src/lib/date.ts` 与 `holidays.ts`。
 - MSW 必须在 public/ 下有 `mockServiceWorker.js`（已生成，package.json 已记录 workerDirectory）；此前缺失导致 mock 数据从未生效，排查此类问题先查该文件。
 - Today 数据域划分（用户 2026-12-16 拍板）：欢迎卡「安排」= 当日健康打卡数（仅待办/安排高亮）；今日重点任务只放 study/work 任务（标签仅 全部/学习/工作）；今日安排只放 health/life 日程。Task/Schedule 查询支持 `categories` 多分类参数，统一按条件取子集。本周日历圆点也由 study/work 任务的 focusDate 决定（有任务才显示），脚注按当日任务数动态显示「今日无任务 · 日程留白」。
+- Today 右栏「每日习惯」卡片已于 2026-12-18 移除，替换为「今日心情」：使用 Pastel SVG（低落/有点累/平静/开心），点击按日期保存；新增 `MoodEntry` 实体与 `/api/moods?date=` / `PUT /api/moods/:date`，每用户每天一条。欢迎卡的「安排」统计仍来自健康打卡数，不受移除右栏习惯卡片影响。
 - Today 布局（用户明确要求）：整体左右两栏，右栏从顶部与欢迎卡齐平；左主区内「今日重点任务」与「本周日历」并排左右布局，今日安排与底部三卡在左主区下方。响应式：≤1300px 内部两卡堆叠，≤1000px 整体单栏。
 
 ## 故障排查：页面样式全部丢失（2026-12-16）
@@ -61,12 +62,13 @@
 - 排查手法：`curl http://127.0.0.1:5173/src/features/today/today.css | grep __vite__css` 看是否为空。
 
 ## UI 风格约定（长期，后续一律遵循）
-- **勾选框统一用正方形效果**：18×18、3px 小圆角，禁止圆形（50%/999px）。适用于今日重点任务、学习页日/周/月任务卡的 `.task-check`，右栏每日习惯的 `.habit-check`，以及今后任何新增的勾选框。选中态沿用 `--accent` 填充 + 白色 ✓。
+- **勾选框统一用正方形效果**：18×18、3px 小圆角，禁止圆形（50%/999px）。适用于今日重点任务、学习页日/周/月任务卡的 `.task-check`，以及今后任何新增的勾选框。选中态沿用 `--accent` 填充 + 白色 ✓。
 - 非勾选框的圆形元素（头像、周历小圆点、三段式打卡的 ○ 状态符）不受此约束。
 - **菜单项前缀用图标，不用小圆点**：图标库统一用 `lucide-react`（2026-12-17 定，替代早期手写内联 SVG）。分层约定：`navigation.ts` 保持纯数据，`NavItem` 带 `icon: NavIconName` 字符串 id；`components/layout/NavIcon.tsx` 用 `Record<NavIconName, LucideIcon>` 把 id 映射到 lucide 具名组件，渲染时 `size={16} strokeWidth={1.8}`（对齐原内联 SVG 视觉）；颜色由 `.nav-icon` 的 currentColor + `.nav-link` 状态控制（默认 `--text-muted`，hover/选中 `--accent`）。后续新增菜单项：在 `NavIconName` 加工整名 → 在 NavIcon.tsx 的 ICONS 映射补对应 lucide 组件；新增页面图标也优先取 lucide。只用命名导入以便 tree-shaking，禁止 `import * as icons` 或命名空间动态取值。
 - **所有卡片都不设边框线（含白色卡片）**：白色内容卡片（`.panel`，`--surface` 底）也算「带颜色的卡片」，同样不加 border，靠底色 + 圆角 + 阴影区分。范围包括学习页日/周/月任务卡、计时卡、学习标签卡、三段式打卡卡、专注记录卡、Today 底部三张彩色卡、浮动便签、欢迎卡等；后续开发任何新卡片一律沿用。例外仅：右栏/透明区用于分区的上下分隔线（`.today-rail .panel`、`.day-panel` 的 border-bottom/top），以及表单控件（input/textarea/select、文本域）、标签 chip、勾选框、小圆点等元素自身的边框。
 
 - **图标一律用 lucide-react，不用文本符号当图标**（2026-12-17 第二阶段完成）：`↗ ‹ › × ✓ ○ ◉ ◌ ◫ ✳` 等字符图标已全部换成 lucide 具名组件（ArrowUpRight / ChevronLeft / ChevronRight / X / Check / Circle / Eye / EyeOff / PanelsTopLeft / Sparkles），颜色继续靠 `currentColor` 继承父级 CSS（日/周/月卡各自的绿/蓝/粉作用域配色不变）。容器用 `display:inline-flex; align-items:center; justify-content:center` 居中、按钮文字与图标之间用 `gap:4px`（today.css / learning.css 末尾有统一补充规则）。**勾选框仍是正方形 18×18 / 3px 圆角**，只把框内 `✓` 换成 `<Check size={12} strokeWidth={2.5} />`。后续新增图标一律取 lucide 具名导入，禁止再写字符图标；新增带图标的按钮记得沿用 flex 居中与 gap。
+- **Pastel 多色 SVG 例外**：用户下载的 withicons Pastel 素材放在 `apps/web/src/assets/icons/pastel/`，统一通过 `components/PastelIcon.tsx` 引用（显式 `?url` 映射，`name/size/className/title`）。多色 SVG 保留自身 fill，不跟随 `currentColor`，仅用于插画/心情等彩色素材；普通界面线性图标仍用 lucide-react。
 - 开发提示：Vite dev server 有时会缓存成空的 JS 模块（响应仅 175 字节 sourcemap）导致整页白屏且控制台无报错；用 `curl -s http://127.0.0.1:5173/src/...tsx | wc -c` 逐个查改动模块大小，对异常文件 `touch` 一下即可触发重新编译（本项目已在 `CycleTaskCard.tsx` 上复现两次）。
 
 ## mock 数据层：默认/内置数据必须自愈（2026-12-18）

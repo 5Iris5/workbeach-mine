@@ -11,6 +11,7 @@ import {
   type Habit,
   type HabitCheckIn,
   type HealthGoal,
+  type MoodEntry,
   type Note,
   type Schedule,
   type Task,
@@ -24,6 +25,7 @@ import {
   listHabitCheckIns,
   listHabits,
   listHealthGoals,
+  listMoodEntries,
   listNotes,
   listSchedules,
   listSettings,
@@ -34,6 +36,7 @@ import {
   saveHabitCheckIns,
   saveHabits,
   saveHealthGoals,
+  saveMoodEntries,
   saveNotes,
   saveSchedules,
   saveSettings,
@@ -471,6 +474,49 @@ export const handlers = [
     }
     saveSettings([updated, ...settings.slice(1)])
     return HttpResponse.json(updated)
+  }),
+
+  http.get(API_ENDPOINTS.moods, ({ request }) => {
+    const date = param(request, 'date')
+    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      return HttpResponse.json(
+        { message: 'date 必须为 YYYY-MM-DD' },
+        { status: 400 },
+      )
+    }
+    const entry = listMoodEntries().find((item) => item.date === date)
+    return HttpResponse.json(entry ?? null)
+  }),
+
+  http.put(`${API_ENDPOINTS.moods}/:date`, async ({ request, params }) => {
+    const date = String(params.date)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      return HttpResponse.json(
+        { message: 'date 必须为 YYYY-MM-DD' },
+        { status: 400 },
+      )
+    }
+    const payload = (await request.json()) as { mood?: MoodEntry['mood'] }
+    const allowed: MoodEntry['mood'][] = ['worried', 'frown', 'meh', 'laugh']
+    if (!payload.mood || !allowed.includes(payload.mood)) {
+      return HttpResponse.json({ message: '无效的心情' }, { status: 400 })
+    }
+
+    const entries = listMoodEntries()
+    const index = entries.findIndex((item) => item.date === date)
+    const now = nowIso()
+    const entry: MoodEntry = {
+      id: index >= 0 ? entries[index].id : newId(),
+      date,
+      mood: payload.mood,
+      createdAt: index >= 0 ? entries[index].createdAt : now,
+      updatedAt: now,
+      userId: LOCAL_USER_ID,
+    }
+    if (index >= 0) entries[index] = entry
+    else entries.push(entry)
+    saveMoodEntries(entries)
+    return HttpResponse.json(entry)
   }),
 
   http.get(API_ENDPOINTS.focusSessions, ({ request }) => {

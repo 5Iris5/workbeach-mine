@@ -15,6 +15,7 @@ export const API_ENDPOINTS = {
   habitCheckIns: `${API_PREFIX}/habit-check-ins`,
   healthGoals: `${API_PREFIX}/health-goals`,
   settings: `${API_PREFIX}/settings`,
+  moods: `${API_PREFIX}/moods`,
   focusSessions: `${API_PREFIX}/focus-sessions`,
   focusGoals: `${API_PREFIX}/focus-goals`,
   focusTopics: `${API_PREFIX}/focus-topics`,

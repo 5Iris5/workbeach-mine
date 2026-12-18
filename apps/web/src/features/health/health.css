@@ -136,10 +136,33 @@
   color: var(--accent);
 }
 
-/* ② 本周习惯打卡排行 */
+/* ② 习惯打卡排行 */
 .weekly-ranking {
   display: flex;
   flex-direction: column;
+}
+
+.ranking-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ranking-tab {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 2px 0;
+  font-size: 13px;
+}
+
+.ranking-tab:hover {
+  color: var(--accent);
+}
+
+.ranking-tab.active {
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .ranking-list {
@@ -155,7 +178,7 @@
 
 .ranking-row {
   display: grid;
-  grid-template-columns: 20px 52px minmax(0, 1fr) 38px;
+  grid-template-columns: 26px 52px minmax(0, 1fr) 62px;
   align-items: center;
   gap: 8px;
   min-height: 35px;
@@ -174,10 +197,12 @@
   font-size: 11px;
 }
 
-.ranking-index.first {
-  background: #f6c945;
-  color: #5c4700;
-  font-weight: 600;
+/* 前三名：Fluent Emoji 3D 风格金/银/铜奖牌插画 */
+.ranking-medal {
+  display: block;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
 }
 
 .ranking-name {
@@ -204,6 +229,7 @@
   color: var(--text-muted);
   font-size: 11px;
   text-align: right;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
@@ -226,7 +252,7 @@
 }
 
 .missed-table thead th {
-  color: var(--text-muted);
+  color: var(--text);
   font-weight: 500;
   font-size: 11px;
 }
@@ -434,12 +460,14 @@
   gap: 8px;
 }
 
-.goal-label {
+/* 用 .health-goals 作用域隔离学习页同名 .goal-label 的 muted 色，统一为正文色（与「早睡」一致） */
+.health-goals .goal-label {
+  color: var(--text);
   font-size: 13px;
   font-weight: 500;
 }
 
-.goal-value {
+.health-goals .goal-value {
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;

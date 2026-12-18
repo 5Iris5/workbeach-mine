@@ -8,9 +8,11 @@ import {
 import { getWeekDays, weekStartKey } from '../../lib/date'
 import {
   autoWeight,
+  buildHabitRanking,
   buildWeeklyMissed,
   buildWeeklyRanking,
   computeSleepHours,
+  daysInYear,
   evaluateTodayCards,
   isCheckInBeforeTarget,
   monthDayKeys,
@@ -166,5 +168,35 @@ describe('睡眠时长、周排行与未完成原因', () => {
     ]
     expect(autoWeight(checkIns, 'earliest')).toBe(64)
     expect(autoWeight(checkIns, 'latest')).toBe(62)
+  })
+
+  it('排行按月/按年区间累计，进度条按周期总天数计算', () => {
+    const checkIns = [
+      record(HEALTH_HABIT_ID.cooking, '2026-10-05', { done: true }),
+      record(HEALTH_HABIT_ID.cooking, '2026-12-02', { done: true }),
+      record(HEALTH_HABIT_ID.cooking, '2026-12-18', { done: true }),
+      record(HEALTH_HABIT_ID.sleep, '2026-12-18', { done: false }),
+    ]
+    const monthRows = buildHabitRanking(
+      checkIns,
+      '2026-12-01',
+      '2026-12-31',
+      monthDayKeys(2026, 12).length,
+    )
+    expect(monthRows[0].id).toBe(HEALTH_HABIT_ID.cooking)
+    expect(monthRows[0].count).toBe(2)
+    expect(monthRows[0].totalDays).toBe(31)
+    expect(monthRows[0].percent).toBeCloseTo((2 / 31) * 100)
+
+    const yearRows = buildHabitRanking(
+      checkIns,
+      '2026-01-01',
+      '2026-12-31',
+      daysInYear(2026),
+    )
+    expect(yearRows[0].count).toBe(3)
+    expect(yearRows[0].totalDays).toBe(365)
+    expect(yearRows[0].percent).toBeCloseTo((3 / 365) * 100)
+    expect(daysInYear(2028)).toBe(366)
   })
 })

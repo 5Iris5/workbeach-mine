@@ -1,5 +1,4 @@
-import { Pencil } from 'lucide-react'
-import type { HealthCardState, HealthHabitKey } from '../logic'
+import type { HealthCardState } from '../logic'
 import { HealthIcon } from './HealthIcon'
 
 interface TodayCheckInCardProps {
@@ -7,8 +6,6 @@ interface TodayCheckInCardProps {
   doneCount: number
   onCardClick: (card: HealthCardState) => void
 }
-
-const EDITABLE_KEYS: HealthHabitKey[] = ['water', 'weigh']
 
 export function TodayCheckInCard({
   cards,
@@ -39,12 +36,7 @@ export function TodayCheckInCard({
               <HealthIcon name={card.key} />
             </span>
             <span className="health-habit-name">{card.name}</span>
-            <span className="health-habit-label">
-              {card.label}
-              {EDITABLE_KEYS.includes(card.key) && (
-                <Pencil size={11} strokeWidth={1.8} aria-hidden="true" />
-              )}
-            </span>
+            <span className="health-habit-label">{card.label}</span>
           </button>
         ))}
       </div>

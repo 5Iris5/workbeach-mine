@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { HEALTH_HABITS } from '@workbeach/shared'
 import { healthApi, type HealthCheckInPayload, type HealthGoalPayload } from './api'
+import { evaluateTodayCards } from './logic'
 
 export function useHealthHabits() {
   return useQuery({
@@ -32,6 +34,20 @@ export function useHealthGoal() {
     queryKey: ['health-goals'],
     queryFn: healthApi.getGoal,
   })
+}
+
+/** 今日健康打卡进度：与健康页「今日打卡」共用数据源与判定口径 */
+export function useTodayHealthProgress(today: string) {
+  const checkInsQuery = useHealthCheckIns(today, today)
+  const goalQuery = useHealthGoal()
+  const goal = goalQuery.data
+  const cards = goal
+    ? evaluateTodayCards(checkInsQuery.data ?? [], today, goal)
+    : []
+  return {
+    done: cards.filter((card) => card.done).length,
+    total: HEALTH_HABITS.length,
+  }
 }
 
 export function useUpdateHealthGoal() {

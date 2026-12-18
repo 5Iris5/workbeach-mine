@@ -13,6 +13,7 @@ import {
   type HabitCheckIn,
   type HabitDomain,
   type HealthGoal,
+  type MoodEntry,
   type Note,
   type Schedule,
   type Task,
@@ -28,6 +29,7 @@ const KEYS = {
   habitCheckIns: 'workbeach.habit-check-ins',
   healthGoals: 'workbeach.health-goals',
   settings: 'workbeach.settings',
+  moods: 'workbeach.moods',
   focusSessions: 'workbeach.focus-sessions',
   focusGoals: 'workbeach.focus-goals',
   focusTopics: 'workbeach.focus-topics',
@@ -412,6 +414,7 @@ function ensureSeeded(): void {
   writeJson(KEYS.habits, habits)
   writeJson(KEYS.habitCheckIns, seedCheckIn(habits[0]?.id, today))
   writeJson(KEYS.settings, settings)
+  writeJson(KEYS.moods, [])
   writeJson(KEYS.focusSessions, [])
   writeJson(KEYS.focusGoals, [])
   writeJson(KEYS.focusTopics, defaultFocusTopics(now))
@@ -505,6 +508,18 @@ export function listSettings(): UserSettings[] {
 
 export function saveSettings(items: UserSettings[]): void {
   saveAll(KEYS.settings, items)
+}
+
+export function listMoodEntries(): MoodEntry[] {
+  return listForUser<MoodEntry>(KEYS.moods)
+}
+
+/** 写回时保留其他用户数据，确保 userId 隔离 */
+export function saveMoodEntries(items: MoodEntry[]): void {
+  const others = readJson<MoodEntry[]>(KEYS.moods, []).filter(
+    (item) => item.userId !== LOCAL_USER_ID,
+  )
+  writeJson(KEYS.moods, [...others, ...items])
 }
 
 export function listFocusSessions(): FocusSession[] {

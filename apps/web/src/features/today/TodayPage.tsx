@@ -2,8 +2,8 @@ import { useState } from 'react'
 import './today.css'
 import { formatDate } from '../../lib/date'
 import { useTasks } from '../tasks/hooks/useTasks'
-import { useHabitCheckIns } from '../habits/hooks/useHabits'
 import { useFocusSummary } from '../focus/hooks/useFocusSessions'
+import { useTodayHealthProgress } from '../health/hooks'
 import { WelcomeCard } from './components/WelcomeCard'
 import { FocusTasksCard } from './components/FocusTasksCard'
 import { WeekCalendarCard } from './components/WeekCalendarCard'
@@ -24,13 +24,11 @@ export function TodayPage() {
     categories: ['study', 'work'],
   })
   const focusQuery = useFocusSummary(today)
-  const checkInsQuery = useHabitCheckIns(today)
+  const healthProgress = useTodayHealthProgress(today)
   const tasks = tasksQuery.data ?? []
   const todoCount = tasks.filter((task) => task.status === 'todo').length
   const doneCount = tasks.filter((task) => task.status === 'done').length
-  const arrangementCount = (checkInsQuery.data ?? []).filter(
-    (item) => item.done,
-  ).length
+  const arrangementCount = healthProgress.done
 
   return (
     <div className="today-page">

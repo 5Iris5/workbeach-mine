@@ -136,15 +136,44 @@
 }
 
 .study-card {
-  background: #e5e2fb;
+  background: linear-gradient(
+    135deg,
+    rgba(216, 208, 250, 0.82) 0%,
+    rgba(229, 226, 251, 0.68) 48%,
+    rgba(250, 247, 255, 0.32) 100%
+  );
 }
 
 .work-card {
-  background: #f7f1ec;
+  background: linear-gradient(
+    135deg,
+    rgba(247, 238, 229, 0.82) 0%,
+    rgba(247, 241, 236, 0.68) 48%,
+    rgba(255, 255, 255, 0.32) 100%
+  );
+}
+
+a.habit-card,
+a.study-card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+a.habit-card:hover,
+a.study-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(90, 70, 60, 0.11);
 }
 
 .habit-card {
-  background: #f1e5de;
+  background: linear-gradient(
+    135deg,
+    rgba(241, 218, 204, 0.82) 0%,
+    rgba(241, 229, 222, 0.68) 48%,
+    rgba(255, 250, 245, 0.32) 100%
+  );
 }
 
 .panel-head {
@@ -435,13 +464,11 @@
   color: var(--text-muted);
 }
 
-.day-meta {
+.day-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: var(--text-muted);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  gap: 12px;
 }
 
 .day-actions {
@@ -458,10 +485,6 @@
 
 .text-btn:hover {
   color: var(--accent);
-}
-
-.day-panel .panel-title {
-  margin-top: 6px;
 }
 
 .progress-track {
@@ -512,6 +535,12 @@
   letter-spacing: 0.16em;
 }
 
+.rail-icon-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .rail-date-value {
   display: flex;
   align-items: baseline;
@@ -529,6 +558,14 @@
 .rail-date-value span {
   font-size: 14px;
   color: var(--text-muted);
+}
+
+.rail-date-meta {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .rail-countdown {
@@ -570,50 +607,63 @@
   color: var(--text);
 }
 
-.habit-summary {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-top: 14px;
-  font-size: 12px;
+.mood-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mood-status {
+  font-size: 11px;
   color: var(--text-muted);
 }
 
-.habit-summary strong {
-  font-size: 20px;
+.mood-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.mood-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 2px 6px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 10px;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    transform 0.18s ease;
+}
+
+.mood-option img {
+  display: block;
+}
+
+.mood-option:hover:not(:disabled) {
+  background: var(--surface-2);
+  transform: translateY(-2px);
+}
+
+.mood-option.active {
+  background: var(--accent-soft);
   color: var(--accent);
 }
 
-.habit-list {
-  list-style: none;
-  padding: 0;
-  margin: 12px 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.mood-option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-.habit-list li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-}
-
-.habit-check {
-  width: 18px;
-  height: 18px;
-  border-radius: 3px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: #fff;
-  font-size: 11px;
-  padding: 0;
-}
-
-.habit-check.checked {
-  background: var(--accent);
-  border-color: var(--accent);
+.mood-option:disabled {
+  cursor: wait;
+  opacity: 0.6;
 }
 
 .note-hint {
@@ -674,7 +724,33 @@
 }
 
 .bottom-card {
+  position: relative;
   min-height: 150px;
+}
+
+/* 默认只在右上角绘制 L 形渐变白边：上边宽的一半、右边高的一半 */
+.bottom-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 50%;
+  border-top-right-radius: var(--radius);
+  background:
+    linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0),
+        rgba(255, 255, 255, 0.95)
+      )
+      top right / 100% 2px no-repeat,
+    linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.95),
+        rgba(255, 255, 255, 0)
+      )
+      top right / 2px 100% no-repeat;
+  pointer-events: none;
 }
 
 .bottom-value {
@@ -836,7 +912,6 @@
 /* 文本符号换成 lucide 图标后，容器统一 flex 居中并留出与文字的间距 */
 .task-check,
 .task-delete,
-.habit-check,
 .icon-btn,
 .floating-note-head button,
 .rail-encourage-icon {

@@ -24,6 +24,8 @@ export interface RankingRow {
   id: string
   name: string
   count: number
+  /** 当前统计周期的总天数（本周 7 / 本月当月天数 / 本年 365 或 366） */
+  totalDays: number
   percent: number
 }
 
@@ -176,13 +178,13 @@ function buildCardState(
   }
 }
 
-/** 按本周 7 天累计完成天数降序排行（最多 7 天） */
-export function buildWeeklyRanking(
+/** 按指定日期区间累计完成天数降序排行，进度条 = 完成天数 / 周期总天数 */
+export function buildHabitRanking(
   checkIns: HabitCheckIn[],
-  weekDays: WeekDay[],
+  from: string,
+  to: string,
+  totalDays: number,
 ): RankingRow[] {
-  const from = weekDays[0]?.key ?? ''
-  const to = weekDays[weekDays.length - 1]?.key ?? ''
   return HEALTH_HABITS.map((habit) => ({
     id: habit.id,
     name: habit.name,
@@ -198,8 +200,22 @@ export function buildWeeklyRanking(
     .map((row, index) => ({
       ...row,
       rank: index + 1,
-      percent: (row.count / 7) * 100,
+      totalDays,
+      percent: totalDays > 0 ? (row.count / totalDays) * 100 : 0,
     }))
+}
+
+/** 按本周 7 天累计完成天数降序排行（最多 7 天） */
+export function buildWeeklyRanking(
+  checkIns: HabitCheckIn[],
+  weekDays: WeekDay[],
+): RankingRow[] {
+  return buildHabitRanking(
+    checkIns,
+    weekDays[0]?.key ?? '',
+    weekDays[weekDays.length - 1]?.key ?? '',
+    7,
+  )
 }
 
 /** 本周未完成习惯矩阵；仅周一至今天计入未完成，未来日期留空 */
@@ -241,6 +257,10 @@ export function monthDayKeys(year: number, month: number): string[] {
     const day = String(index + 1).padStart(2, '0')
     return `${year}-${String(month).padStart(2, '0')}-${day}`
   })
+}
+
+export function daysInYear(year: number): number {
+  return new Date(year, 1, 29).getMonth() === 1 ? 366 : 365
 }
 
 /** 起始体重留空时取最早一次称重；运动计算体重留空时取最近一次称重 */
