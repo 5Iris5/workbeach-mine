@@ -1,0 +1,544 @@
+import {
+  HEALTH_HABITS,
+  HEALTH_SLEEP_GOAL_DEFAULT,
+  HEALTH_WAKE_TIME_DEFAULT,
+  HEALTH_WATER_TARGET_DEFAULT,
+  LOCAL_USER_ID,
+  OTHER_TOPIC_ID,
+  OTHER_TOPIC_NAME,
+  type FocusGoal,
+  type FocusSession,
+  type FocusTopic,
+  type Habit,
+  type HabitCheckIn,
+  type HabitDomain,
+  type HealthGoal,
+  type Note,
+  type Schedule,
+  type Task,
+  type UserSettings,
+} from '@workbeach/shared'
+import { readJson, writeJson } from '../lib/storage'
+
+const KEYS = {
+  tasks: 'workbeach.tasks',
+  notes: 'workbeach.notes',
+  schedules: 'workbeach.schedules',
+  habits: 'workbeach.habits',
+  habitCheckIns: 'workbeach.habit-check-ins',
+  healthGoals: 'workbeach.health-goals',
+  settings: 'workbeach.settings',
+  focusSessions: 'workbeach.focus-sessions',
+  focusGoals: 'workbeach.focus-goals',
+  focusTopics: 'workbeach.focus-topics',
+} as const
+
+const FOCUS_SESSION_MIGRATION_KEY = 'workbeach.focus-session-v2'
+const FOCUS_TOPIC_MIGRATION_KEY = 'workbeach.focus-topic-other-v1'
+const FOCUS_TOPIC_DEFAULTS_V2_KEY = 'workbeach.focus-topic-defaults-v2'
+const SEEDED_TOPIC_NAMES = [
+  '论文阅读',
+  '数据分析',
+  '论文写作',
+  '编程练习',
+  '课程复习',
+  '自由学习',
+]
+
+export function todayKey(date = new Date()): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+function offsetDate(offset: number): string {
+  const date = new Date()
+  date.setDate(date.getDate() + offset)
+  return todayKey(date)
+}
+
+let seeded = false
+
+const MIGRATION_KEY = 'workbeach.today-layout-v2'
+
+function seedCheckIn(habitId: string | undefined, date: string): HabitCheckIn[] {
+  if (!habitId) return []
+  const now = new Date().toISOString()
+  return [
+    {
+      id: crypto.randomUUID(),
+      habitId,
+      date,
+      done: true,
+      createdAt: now,
+      updatedAt: now,
+      userId: LOCAL_USER_ID,
+    },
+  ]
+}
+
+function seedDaySchedules(date: string): Schedule[] {
+  const now = new Date().toISOString()
+  return [
+    {
+      id: crypto.randomUUID(),
+      title: '晚饭后散步',
+      date,
+      startTime: '19:00',
+      category: 'health',
+      done: false,
+      createdAt: now,
+      updatedAt: now,
+      userId: LOCAL_USER_ID,
+    },
+    {
+      id: crypto.randomUUID(),
+      title: '整理生活空间',
+      date,
+      startTime: '20:30',
+      category: 'life',
+      done: false,
+      createdAt: now,
+      updatedAt: now,
+      userId: LOCAL_USER_ID,
+    },
+  ]
+}
+
+type StoredFocusSession = Omit<
+  FocusSession,
+  | 'elapsedMinutes'
+  | 'topicId'
+  | 'topicName'
+  | 'durationMinutes'
+  | 'durationMode'
+  | 'status'
+  | 'startedAt'
+  | 'endedAt'
+> &
+  Partial<
+    Pick<
+      FocusSession,
+      | 'elapsedMinutes'
+      | 'topicId'
+      | 'topicName'
+      | 'durationMinutes'
+      | 'durationMode'
+      | 'status'
+      | 'startedAt'
+      | 'endedAt'
+    >
+  >
+
+function normalizeFocusSession(session: StoredFocusSession): FocusSession {
+  const startedAt = session.startedAt ?? `${session.date}T09:00:00.000Z`
+  const endedAt =
+    session.endedAt ??
+    new Date(new Date(startedAt).getTime() + session.minutes * 60_000).toISOString()
+  return {
+    ...session,
+    elapsedMinutes: session.elapsedMinutes ?? session.minutes,
+    topicId: session.topicId ?? 'legacy',
+    topicName: session.topicName ?? '未分类',
+    durationMinutes: session.durationMinutes ?? session.minutes,
+    durationMode: session.durationMode ?? 'default',
+    status: session.status ?? 'completed',
+    startedAt,
+    endedAt,
+  }
+}
+
+/** 老 FocusSession 缺字段补默认，历史分钟数保留；一次性写回 */
+function migrateFocusSessions(): void {
+  if (window.localStorage.getItem(FOCUS_SESSION_MIGRATION_KEY)) return
+  const stored = readJson<StoredFocusSession[]>(KEYS.focusSessions, [])
+  if (stored.length === 0) {
+    window.localStorage.setItem(FOCUS_SESSION_MIGRATION_KEY, '1')
+    return
+  }
+  const migrated = stored.map(normalizeFocusSession)
+  writeJson(KEYS.focusSessions, migrated)
+  window.localStorage.setItem(FOCUS_SESSION_MIGRATION_KEY, '1')
+}
+
+/** 默认学习主题只有固定不可删的「其他」，其余主题一律由用户自行新增 */
+function defaultFocusTopics(now = new Date().toISOString()): FocusTopic[] {
+  return [
+    {
+      id: OTHER_TOPIC_ID,
+      name: OTHER_TOPIC_NAME,
+      sortOrder: 99,
+      builtIn: true,
+      createdAt: now,
+      updatedAt: now,
+      userId: LOCAL_USER_ID,
+    },
+  ]
+}
+
+/**
+ * 幂等自愈：空库只补「其他」；非空时保证「其他」存在且不可删，其余自定义主题一律不动。
+ * 老数据路径（已有 tasks）不会走完整 seed，仅靠迁移逻辑，迁移标记一旦打过便不再执行，
+ * 因此需要在每次读取时兜底，否则「其他」会永久消失。
+ */
+function ensureFocusTopicDefaults(items: FocusTopic[]): FocusTopic[] {
+  if (items.length === 0) return defaultFocusTopics()
+  const cleaned = items.map((topic) =>
+    topic.id === OTHER_TOPIC_ID && !topic.builtIn ? { ...topic, builtIn: true } : topic,
+  )
+  if (!cleaned.some((topic) => topic.id === OTHER_TOPIC_ID)) {
+    cleaned.push(defaultFocusTopics()[0])
+  }
+  return cleaned
+}
+
+/** 老主题数据迁移：去掉 active 停用语义、补固定「其他」主题、老内置主题改为可删除 */
+function migrateFocusTopics(): void {
+  if (window.localStorage.getItem(FOCUS_TOPIC_MIGRATION_KEY)) return
+  const stored = readJson<FocusTopic[]>(KEYS.focusTopics, [])
+  if (stored.length === 0) {
+    window.localStorage.setItem(FOCUS_TOPIC_MIGRATION_KEY, '1')
+    return
+  }
+  // 老的内置主题（除「其他」）改为可删除，并补固定「其他」主题
+  const cleaned = stored.map((topic) => ({ ...topic, builtIn: false }))
+  writeJson(KEYS.focusTopics, ensureFocusTopicDefaults(cleaned))
+  window.localStorage.setItem(FOCUS_TOPIC_MIGRATION_KEY, '1')
+}
+
+/**
+ * 一次性回滚：早期版本会在空库补齐 6 个示例主题，现口径改为只有「其他」。
+ * 仅当列表恰好是「6 个示例 + 其他」时清成只剩「其他」，避免误删用户自建主题。
+ */
+function removeSeededDefaultTopics(): void {
+  if (window.localStorage.getItem(FOCUS_TOPIC_DEFAULTS_V2_KEY)) return
+  window.localStorage.setItem(FOCUS_TOPIC_DEFAULTS_V2_KEY, '1')
+  const stored = readJson<FocusTopic[]>(KEYS.focusTopics, [])
+  const other = stored.find((topic) => topic.id === OTHER_TOPIC_ID)
+  const names = stored.map((topic) => topic.name)
+  if (
+    !other ||
+    stored.length !== SEEDED_TOPIC_NAMES.length + 1 ||
+    !SEEDED_TOPIC_NAMES.every((name) => names.includes(name))
+  ) {
+    return
+  }
+  writeJson(KEYS.focusTopics, [{ ...other, builtIn: true }])
+}
+
+/** 健康页固定 8 项习惯（domain=health，与右栏每日习惯分开） */
+function defaultHealthHabits(now = new Date().toISOString()): Habit[] {
+  return HEALTH_HABITS.map((item, index) => ({
+    id: item.id,
+    name: item.name,
+    icon: item.icon,
+    sortOrder: 100 + index,
+    domain: 'health',
+    createdAt: now,
+    updatedAt: now,
+    userId: LOCAL_USER_ID,
+  }))
+}
+
+function defaultHealthGoal(now = new Date().toISOString()): HealthGoal {
+  return {
+    id: crypto.randomUUID(),
+    sleepTime: HEALTH_SLEEP_GOAL_DEFAULT,
+    wakeTime: HEALTH_WAKE_TIME_DEFAULT,
+    waterTargetMl: HEALTH_WATER_TARGET_DEFAULT,
+    startWeightKg: null,
+    targetWeightKg: null,
+    exerciseWeightKg: null,
+    createdAt: now,
+    updatedAt: now,
+    userId: LOCAL_USER_ID,
+  }
+}
+
+/**
+ * 幂源自愈：保证 8 项固定健康习惯与默认健康目标始终存在。
+ * 老数据路径（已有 tasks）不跑完整 seed，必须在读取口兜底。
+ */
+function ensureHealthDefaults(): void {
+  const now = new Date().toISOString()
+  const habits = readJson<Habit[]>(KEYS.habits, [])
+  const byId = new Map(habits.map((habit) => [habit.id, habit]))
+  let habitsChanged = false
+  for (const def of defaultHealthHabits(now)) {
+    const existing = byId.get(def.id)
+    if (!existing) {
+      byId.set(def.id, def)
+      habitsChanged = true
+    } else if (
+      existing.domain !== 'health' ||
+      existing.name !== def.name ||
+      existing.sortOrder !== def.sortOrder
+    ) {
+      byId.set(def.id, {
+        ...existing,
+        domain: 'health',
+        name: def.name,
+        icon: def.icon,
+        sortOrder: def.sortOrder,
+      })
+      habitsChanged = true
+    }
+  }
+  if (habitsChanged) writeJson(KEYS.habits, [...byId.values()])
+
+  const goals = readJson<HealthGoal[]>(KEYS.healthGoals, [])
+  if (!goals.some((goal) => goal.userId === LOCAL_USER_ID)) {
+    writeJson(KEYS.healthGoals, [...goals, defaultHealthGoal(now)])
+  }
+}
+
+function migrateExistingStorage(): void {
+  removeSeededDefaultTopics()
+  migrateFocusTopics()
+  migrateFocusSessions()
+  if (window.localStorage.getItem(MIGRATION_KEY)) return
+  window.localStorage.setItem(MIGRATION_KEY, '1')
+
+  const today = todayKey()
+  const schedules = listForUser<Schedule>(KEYS.schedules)
+  const hasDayItems = schedules.some(
+    (item) =>
+      item.date === today &&
+      (item.category === 'health' || item.category === 'life'),
+  )
+  if (!hasDayItems) {
+    saveSchedules([...schedules, ...seedDaySchedules(today)])
+  }
+
+  const checkIns = listForUser<HabitCheckIn>(KEYS.habitCheckIns)
+  const hasTodayCheckIn = checkIns.some((item) => item.date === today)
+  if (!hasTodayCheckIn) {
+    const habits = listForUser<Habit>(KEYS.habits).filter(
+      (habit) => (habit.domain ?? 'daily') !== 'health',
+    )
+    saveHabitCheckIns([
+      ...checkIns,
+      ...seedCheckIn(
+        habits.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))[0]?.id,
+        today,
+      ),
+    ])
+  }
+}
+
+function ensureSeeded(): void {
+  if (seeded) return
+  seeded = true
+  if (window.localStorage.getItem(KEYS.tasks)) {
+    migrateExistingStorage()
+    ensureHealthDefaults()
+    return
+  }
+  const today = todayKey()
+  const now = new Date().toISOString()
+
+  const tasks: Task[] = [
+    {
+      id: crypto.randomUUID(),
+      title: '整理本周项目重点',
+      status: 'todo',
+      category: 'work',
+      cycle: 'day',
+      focusDate: today,
+      createdAt: now,
+      updatedAt: now,
+      userId: LOCAL_USER_ID,
+    },
+    {
+      id: crypto.randomUUID(),
+      title: '阅读 20 页专业书',
+      status: 'todo',
+      category: 'study',
+      cycle: 'day',
+      focusDate: today,
+      createdAt: now,
+      updatedAt: now,
+      userId: LOCAL_USER_ID,
+    },
+  ]
+  const schedules: Schedule[] = [
+    ...seedDaySchedules(today),
+    {
+      id: crypto.randomUUID(),
+      title: '周计划回顾',
+      date: offsetDate(2),
+      allDay: true,
+      category: 'life',
+      done: false,
+      createdAt: now,
+      updatedAt: now,
+      userId: LOCAL_USER_ID,
+    },
+  ]
+  const habits: Habit[] = [
+    {
+      id: crypto.randomUUID(),
+      name: '喝水 8 杯',
+      icon: 'water',
+      sortOrder: 0,
+      createdAt: now,
+      updatedAt: now,
+      userId: LOCAL_USER_ID,
+    },
+    {
+      id: crypto.randomUUID(),
+      name: '阅读 20 分钟',
+      icon: 'book',
+      sortOrder: 1,
+      createdAt: now,
+      updatedAt: now,
+      userId: LOCAL_USER_ID,
+    },
+  ]
+  const settings: UserSettings[] = [
+    {
+      id: crypto.randomUUID(),
+      offWorkTime: '18:00',
+      createdAt: now,
+      updatedAt: now,
+      userId: LOCAL_USER_ID,
+    },
+  ]
+
+  writeJson(KEYS.tasks, tasks)
+  writeJson(KEYS.notes, [])
+  writeJson(KEYS.schedules, schedules)
+  writeJson(KEYS.habits, habits)
+  writeJson(KEYS.habitCheckIns, seedCheckIn(habits[0]?.id, today))
+  writeJson(KEYS.settings, settings)
+  writeJson(KEYS.focusSessions, [])
+  writeJson(KEYS.focusGoals, [])
+  writeJson(KEYS.focusTopics, defaultFocusTopics(now))
+  ensureHealthDefaults()
+}
+
+function listForUser<T extends { userId: string }>(key: string): T[] {
+  ensureSeeded()
+  return readJson<T[]>(key, []).filter((item) => item.userId === LOCAL_USER_ID)
+}
+
+function saveAll<T extends { userId: string }>(key: string, items: T[]): void {
+  writeJson(key, items)
+}
+
+export function listTasks(): Task[] {
+  return listForUser<Task>(KEYS.tasks).map((task) => ({
+    ...task,
+    category: task.category ?? 'study',
+    cycle: task.cycle ?? 'day',
+  }))
+}
+
+export function saveTasks(tasks: Task[]): void {
+  saveAll(KEYS.tasks, tasks)
+}
+
+export function deleteTask(id: string): void {
+  saveTasks(listTasks().filter((task) => task.id !== id))
+}
+
+export function listNotes(): Note[] {
+  return listForUser<Note>(KEYS.notes).map((note) => ({
+    ...note,
+    pinned: note.pinned ?? false,
+  }))
+}
+
+export function saveNotes(notes: Note[]): void {
+  saveAll(KEYS.notes, notes)
+}
+
+export function listSchedules(): Schedule[] {
+  return listForUser<Schedule>(KEYS.schedules).map((item) => ({
+    ...item,
+    done: item.done ?? false,
+  }))
+}
+
+export function saveSchedules(items: Schedule[]): void {
+  saveAll(KEYS.schedules, items)
+}
+
+export function listHabits(domain?: HabitDomain): Habit[] {
+  ensureSeeded()
+  ensureHealthDefaults()
+  const items = listForUser<Habit>(KEYS.habits).map((habit) => ({
+    ...habit,
+    domain: habit.domain ?? 'daily',
+  }))
+  return domain ? items.filter((habit) => habit.domain === domain) : items
+}
+
+export function saveHabits(items: Habit[]): void {
+  saveAll(KEYS.habits, items)
+}
+
+export function listHabitCheckIns(): HabitCheckIn[] {
+  ensureSeeded()
+  ensureHealthDefaults()
+  return listForUser<HabitCheckIn>(KEYS.habitCheckIns)
+}
+
+export function saveHabitCheckIns(items: HabitCheckIn[]): void {
+  saveAll(KEYS.habitCheckIns, items)
+}
+
+export function listHealthGoals(): HealthGoal[] {
+  ensureSeeded()
+  ensureHealthDefaults()
+  return listForUser<HealthGoal>(KEYS.healthGoals)
+}
+
+export function saveHealthGoals(items: HealthGoal[]): void {
+  saveAll(KEYS.healthGoals, items)
+}
+
+export function listSettings(): UserSettings[] {
+  return listForUser<UserSettings>(KEYS.settings)
+}
+
+export function saveSettings(items: UserSettings[]): void {
+  saveAll(KEYS.settings, items)
+}
+
+export function listFocusSessions(): FocusSession[] {
+  migrateFocusSessions()
+  return listForUser<FocusSession>(KEYS.focusSessions).map(normalizeFocusSession)
+}
+
+export function saveFocusSessions(items: FocusSession[]): void {
+  migrateFocusSessions()
+  saveAll(KEYS.focusSessions, items)
+}
+
+export function listFocusGoals(): FocusGoal[] {
+  ensureSeeded()
+  return listForUser<FocusGoal>(KEYS.focusGoals)
+}
+
+export function saveFocusGoals(items: FocusGoal[]): void {
+  saveAll(KEYS.focusGoals, items)
+}
+
+export function listFocusTopics(): FocusTopic[] {
+  ensureSeeded()
+  const items = listForUser<FocusTopic>(KEYS.focusTopics)
+  const ensured = ensureFocusTopicDefaults(items)
+  if (ensured.length !== items.length || ensured.some((topic, index) => topic !== items[index])) {
+    const others = readJson<FocusTopic[]>(KEYS.focusTopics, []).filter(
+      (topic) => topic.userId !== LOCAL_USER_ID,
+    )
+    writeJson(KEYS.focusTopics, [...others, ...ensured])
+  }
+  return ensured
+}
+
+export function saveFocusTopics(items: FocusTopic[]): void {
+  saveAll(KEYS.focusTopics, items)
+}

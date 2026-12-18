@@ -1,0 +1,15 @@
+{
+  "name": "MY SPACE 个人工作台",
+  "short_name": "MY SPACE",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f3ee",
+  "theme_color": "#d2456b",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

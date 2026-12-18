@@ -1,0 +1,758 @@
+.health-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 18px;
+  align-items: start;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.health-main {
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.health-mid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 18px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+/* 所有卡片不设边框线，靠底色 + 圆角 + 阴影区分 */
+.health-card {
+  background: var(--surface);
+  border: 0;
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+.health-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.health-card-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.health-loading {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* ① 今日打卡 */
+.today-checkin-count {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.health-habit-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.health-habit-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 106px;
+  padding: 12px 6px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  transition: background 0.15s ease, color 0.15s ease;
+  min-width: 0;
+}
+
+.health-habit-tile:hover {
+  background: #e9e0d6;
+}
+
+/* 打卡成功高亮：沿用学习页三段式打卡的点亮配色（--accent-soft 底 + --accent 前景） */
+.health-habit-tile.done {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.health-habit-tile.done:hover {
+  background: #f4d8e0;
+}
+
+.health-habit-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+}
+
+.health-habit-tile.done .health-habit-icon {
+  color: var(--accent);
+}
+
+.health-habit-tile.done .health-habit-icon svg {
+  stroke-width: 2.2;
+}
+
+.health-habit-name {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.health-habit-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  max-width: 100%;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.health-habit-tile.done .health-habit-label {
+  color: var(--accent);
+}
+
+/* ② 本周习惯打卡排行 */
+.weekly-ranking {
+  display: flex;
+  flex-direction: column;
+}
+
+.ranking-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranking-row {
+  display: grid;
+  grid-template-columns: 20px 52px minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: 8px;
+  min-height: 35px;
+  font-size: 12px;
+}
+
+.ranking-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.ranking-index.first {
+  background: #f6c945;
+  color: #5c4700;
+  font-weight: 600;
+}
+
+.ranking-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ranking-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.ranking-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #f6c945;
+}
+
+.ranking-days {
+  color: var(--text-muted);
+  font-size: 11px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ③ 本周未完成习惯 */
+.missed-table-wrap {
+  overflow-x: auto;
+}
+
+.missed-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.missed-table th,
+.missed-table td {
+  padding: 7px 4px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.missed-table thead th {
+  color: var(--text-muted);
+  font-weight: 500;
+  font-size: 11px;
+}
+
+.missed-table th:first-child,
+.missed-table td:last-child {
+  text-align: left;
+}
+
+.missed-table tbody tr {
+  border-bottom: 1px solid var(--border);
+}
+
+.missed-table tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.missed-table tbody th {
+  font-weight: 500;
+}
+
+.missed-mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #d9534f;
+}
+
+.missed-mark:hover {
+  background: var(--accent-soft);
+}
+
+.missed-reason-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.missed-reasons {
+  min-width: 120px;
+  white-space: normal;
+}
+
+.missed-reason-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.missed-reason-chip {
+  border: 0;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 2px 6px;
+  font-size: 11px;
+  white-space: normal;
+  text-align: left;
+}
+
+.missed-reason-chip:hover {
+  color: var(--accent);
+}
+
+/* ④ 月度习惯打卡矩阵 */
+.month-matrix {
+  grid-column: 1 / -1;
+}
+
+.matrix-head {
+  flex-wrap: wrap;
+}
+
+.matrix-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.matrix-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.matrix-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.matrix-export:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.matrix-pager button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.matrix-pager button:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.matrix-month {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.matrix-scroll {
+  overflow-x: auto;
+}
+
+.matrix-table {
+  width: 100%;
+  min-width: 820px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12px;
+}
+
+.matrix-table th,
+.matrix-table td {
+  padding: 5px 2px;
+  text-align: center;
+}
+
+.matrix-table thead th {
+  color: var(--text-muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.matrix-name-col {
+  width: 58px;
+  text-align: left !important;
+  font-weight: 500 !important;
+  color: var(--text) !important;
+  white-space: nowrap;
+}
+
+.matrix-today {
+  color: var(--accent) !important;
+  font-weight: 700 !important;
+}
+
+.matrix-check {
+  display: inline-block;
+  vertical-align: middle;
+  color: #3f9c6d;
+}
+
+.matrix-empty {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  vertical-align: middle;
+}
+
+/* ⑤ 健康目标 */
+.health-goals {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+}
+
+.goals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.goal-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.goal-label {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.goal-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  padding: 2px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.goal-value:not(.readonly):hover {
+  background: var(--surface-2);
+  color: var(--accent);
+}
+
+.goal-value svg {
+  color: var(--text-muted);
+}
+
+.goal-value.readonly {
+  cursor: default;
+}
+
+.goal-auto {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.goal-hint {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.goal-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.goal-edit input {
+  width: 88px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 3px 6px;
+  font-size: 12px;
+  outline: none;
+}
+
+.goal-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.goal-edit-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.goal-error {
+  margin: 10px 0 0;
+  color: #d9534f;
+  font-size: 11px;
+}
+
+/* 弹窗 */
+.health-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(74, 64, 56, 0.32);
+}
+
+.health-modal {
+  width: min(420px, 100%);
+  background: var(--surface);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 20px 22px;
+}
+
+.health-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.health-modal-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.health-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 4px;
+}
+
+.health-modal-close:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.health-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.health-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 10px 12px;
+  font-size: 13px;
+  text-align: left;
+}
+
+.health-option:hover {
+  background: #e9e0d6;
+}
+
+.health-option.checked {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* 勾选框统一正方形 18×18 / 3px 小圆角 */
+.health-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface);
+  color: #fff;
+}
+
+.health-check.checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.health-number-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 8px 12px;
+}
+
+.health-number-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+  outline: none;
+}
+
+.health-number-field span {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.health-reason-field {
+  position: relative;
+  display: block;
+}
+
+.health-reason-field textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 10px 12px 22px;
+  font-size: 13px;
+  resize: vertical;
+  outline: none;
+}
+
+.health-reason-count {
+  position: absolute;
+  right: 10px;
+  bottom: 6px;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.health-modal-error {
+  margin: 8px 0 0;
+  color: #d9534f;
+  font-size: 11px;
+}
+
+.health-modal-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.health-modal-spacer {
+  flex: 1;
+}
+
+.health-modal-clear,
+.health-modal-cancel,
+.health-modal-submit {
+  border: 0;
+  border-radius: 9px;
+  padding: 7px 14px;
+  font-size: 12px;
+}
+
+.health-modal-clear,
+.health-modal-cancel {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.health-modal-submit {
+  background: var(--accent);
+  color: #fff;
+}
+
+.health-notice {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 60;
+  transform: translateX(-50%);
+  border-radius: 10px;
+  background: var(--text);
+  color: #fff;
+  padding: 8px 16px;
+  font-size: 12px;
+  box-shadow: var(--shadow);
+}
+
+@media (max-width: 1000px) {
+  .health-habit-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1100px) {
+  .health-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .health-goals {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .month-matrix {
+    grid-column: 1;
+  }
+
+  .health-mid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .health-habit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .health-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

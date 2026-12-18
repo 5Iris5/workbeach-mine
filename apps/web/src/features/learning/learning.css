@@ -1,0 +1,652 @@
+.learning-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+/* 顶部日期条不要白底卡片，直接落在页面底色上 */
+.learning-datebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0 2px;
+}
+
+.datebar-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.datebar-nav button {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 5px 12px;
+  font-size: 14px;
+}
+
+.datebar-nav button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.datebar-nav input {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.datebar-today {
+  font-size: 12px !important;
+  color: var(--accent) !important;
+}
+
+.datebar-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.datebar-readonly,
+.readonly-tag {
+  font-size: 11px;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.learning-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 18px;
+  align-items: start;
+}
+
+/* 左栏：今日研究时间 + 当日专注记录 */
+.learning-left {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.learning-side {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 18px;
+  align-items: start;
+  min-width: 0;
+}
+
+.learning-side-main {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.cycle-card {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+.timer-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 14px;
+  align-items: start;
+}
+
+.timer-clock-col {
+  min-width: 0;
+}
+
+.timer-clock {
+  font-size: 56px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-phase {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.timer-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.timer-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.field-label select,
+.field-label input {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.topic-picker input {
+  width: 80px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 5px 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.timer-start {
+  align-self: flex-start;
+}
+
+.text-action.danger {
+  color: #c0392b;
+}
+
+.timer-goal {
+  margin-top: 24px;
+}
+
+.goal-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.goal-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.goal-value {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-edit {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 15px;
+  line-height: 1;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.goal-input {
+  width: 90px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 4px 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.topic-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.topic-picker .topic-chip {
+  cursor: pointer;
+  border: 0;
+  border-radius: 3px;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.topic-picker .topic-chip.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.topic-picker .topic-chip:disabled {
+  cursor: default;
+}
+
+.goal-caption {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.checkin-count {
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.checkin-hint {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.checkin-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.checkin-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--surface-2);
+  color: var(--text-muted);
+}
+
+.checkin-slot:last-child {
+  grid-column: 1 / -1;
+}
+
+.checkin-slot.lit {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.slot-mark {
+  font-size: 20px;
+}
+
+.slot-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.slot-range {
+  font-size: 10px;
+  opacity: 0.75;
+}
+
+.topic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.topic-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.topic-chip.inactive {
+  background: var(--surface-2);
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.topic-toggle {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1;
+  padding: 0;
+}
+
+.topic-readonly-hint {
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.cycle-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cycle-section {
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+}
+
+/* 三个周期各自的柔和底色，与工作台暖色系协调 */
+.cycle-day {
+  background: #f8f5fd;
+}
+
+/* 日任务卡勾选框与添加按钮用紫色系；删除按钮沿用全局灰色 */
+.cycle-day .task-check {
+  border-color: #a786db;
+  color: #a786db;
+}
+
+.cycle-day .task-check.checked {
+  background: #a786db;
+  color: #fff;
+}
+
+.cycle-day .cycle-add {
+  color: #a786db;
+}
+
+.cycle-week {
+  background: #fafdf3;
+}
+
+/* 周任务卡勾选框、翻页与添加按钮用绿色系；删除按钮沿用全局灰色 */
+.cycle-week .task-check {
+  border-color: #99d167;
+  color: #99d167;
+}
+
+.cycle-week .task-check.checked {
+  background: #99d167;
+  color: #fff;
+}
+
+.cycle-week .cycle-pager button,
+.cycle-week .cycle-add {
+  color: #99d167;
+}
+
+.cycle-month {
+  background: #f5f9ff;
+}
+
+/* 月任务卡勾选框与翻页按钮用蓝色系；删除按钮沿用全局灰色 */
+.cycle-month .task-check {
+  border-color: #639fff;
+  color: #639fff;
+}
+
+.cycle-month .task-check.checked {
+  background: #639fff;
+  color: #fff;
+}
+
+.cycle-month .cycle-pager button {
+  color: #639fff;
+}
+
+.cycle-month .cycle-add {
+  color: #639fff;
+}
+
+.cycle-section-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 0;
+}
+
+.cycle-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cycle-count {
+  margin-left: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.cycle-pager {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.cycle-pager button {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  padding: 0 4px;
+}
+
+.cycle-range {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.cycle-section .task-list {
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.cycle-section .task-item {
+  padding: 5px 0;
+  background: transparent;
+}
+
+.cycle-section .task-item .task-title {
+  flex: 1;
+}
+
+.task-cycle-tag {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.cycle-add {
+  margin-top: 10px;
+}
+
+.record-filters {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.record-total {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.record-groups {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.record-day {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.record-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.record-item {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 12px;
+}
+
+.record-item.abandoned {
+  opacity: 0.5;
+}
+
+.record-time {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.record-status {
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.record-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 16px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.record-pager button {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 4px 12px;
+}
+
+/* 当日专注记录卡：标题 + 状态切换 + 记录列表 */
+.daily-record-card .record-filters {
+  margin-top: 14px;
+}
+
+/* 与学习主题卡「+ 新增」一致的操作按钮：默认即强调色，hover 加下划线 */
+.daily-record-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.daily-record-all:hover {
+  text-decoration: underline;
+}
+
+.daily-record-icon {
+  font-size: 12px;
+  line-height: 1;
+}
+
+.daily-record-list {
+  margin-top: 14px;
+}
+
+.daily-record-more {
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 1100px) {
+  .learning-top,
+  .learning-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 文本符号换成 lucide 图标后，容器统一 flex 居中并留出与文字的间距 */
+.slot-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+}
+
+.cycle-pager button,
+.topic-toggle,
+.datebar-nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.record-pager button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.daily-record-icon {
+  flex: 0 0 auto;
+}
+
+/* 打卡点亮：时段图标跟随强调色并略微加粗，右上角补一个小勾角标 */
+.checkin-slot.lit .slot-mark svg {
+  stroke-width: 2.2;
+}
+
+.checkin-slot {
+  position: relative;
+}
+
+.slot-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--accent);
+  color: #fff;
+}
