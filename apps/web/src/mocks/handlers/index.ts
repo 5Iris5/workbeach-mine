@@ -4,6 +4,9 @@ import {
   LOCAL_USER_ID,
   OTHER_TOPIC_ID,
   OTHER_TOPIC_NAME,
+  type AnnualGoal,
+  type AnnualGoalBlock,
+  type Anniversary,
   type FocusGoal,
   type FocusSession,
   type FocusSummary,
@@ -19,8 +22,12 @@ import {
   type UserSettings,
 } from '@workbeach/shared'
 import {
+  deleteAnniversary,
+  deleteAnnualGoal,
   deleteLifeCard,
   deleteTask,
+  listAnniversaries,
+  listAnnualGoals,
   listFocusGoals,
   listFocusSessions,
   listFocusTopics,
@@ -33,6 +40,8 @@ import {
   listSchedules,
   listSettings,
   listTasks,
+  saveAnniversaries,
+  saveAnnualGoals,
   saveFocusGoals,
   saveFocusSessions,
   saveFocusTopics,
@@ -879,6 +888,142 @@ export const handlers = [
       return HttpResponse.json({ message: 'not found' }, { status: 404 })
     }
     deleteLifeCard(id)
+    return new HttpResponse(null, { status: 204 })
+  }),
+
+  http.get(API_ENDPOINTS.annualGoals, ({ request }) => {
+    const year = param(request, 'year')
+    let items = listAnnualGoals().sort(
+      (a, b) => a.createdAt.localeCompare(b.createdAt),
+    )
+    if (year) items = items.filter((item) => item.year === Number(year))
+    return HttpResponse.json(items)
+  }),
+
+  /** 每年一份清单文档：已存在则覆盖内容，避免同年份重复文档 */
+  http.post(API_ENDPOINTS.annualGoals, async ({ request }) => {
+    const payload = (await request.json()) as {
+      year?: number
+      blocks?: AnnualGoalBlock[]
+    }
+    const year = payload.year ?? new Date().getFullYear()
+    const blocks = payload.blocks ?? []
+    const items = listAnnualGoals()
+    const existing = items.find((item) => item.year === year)
+    if (existing) {
+      const updated: AnnualGoal = { ...existing, blocks, updatedAt: nowIso() }
+      items[items.indexOf(existing)] = updated
+      saveAnnualGoals(items)
+      return HttpResponse.json(updated)
+    }
+    const now = nowIso()
+    const goal: AnnualGoal = {
+      id: newId(),
+      year,
+      blocks,
+      createdAt: now,
+      updatedAt: now,
+      userId: LOCAL_USER_ID,
+    }
+    saveAnnualGoals([goal, ...items])
+    return HttpResponse.json(goal, { status: 201 })
+  }),
+
+  http.patch(`${API_ENDPOINTS.annualGoals}/:id`, async ({ request, params }) => {
+    const payload = (await request.json()) as { blocks?: AnnualGoalBlock[] }
+    const items = listAnnualGoals()
+    const index = items.findIndex((item) => item.id === params.id)
+    if (index < 0) {
+      return HttpResponse.json({ message: 'not found' }, { status: 404 })
+    }
+    const updated: AnnualGoal = {
+      ...items[index],
+      blocks: payload.blocks ?? items[index].blocks,
+      updatedAt: nowIso(),
+    }
+    items[index] = updated
+    saveAnnualGoals(items)
+    return HttpResponse.json(updated)
+  }),
+
+  http.delete(`${API_ENDPOINTS.annualGoals}/:id`, ({ params }) => {
+    const id = String(params.id)
+    if (!listAnnualGoals().some((item) => item.id === id)) {
+      return HttpResponse.json({ message: 'not found' }, { status: 404 })
+    }
+    deleteAnnualGoal(id)
+    return new HttpResponse(null, { status: 204 })
+  }),
+
+  http.get(API_ENDPOINTS.anniversaries, () => {
+    return HttpResponse.json(
+      listAnniversaries().sort((a, b) => a.date.localeCompare(b.date)),
+    )
+  }),
+
+  http.post(API_ENDPOINTS.anniversaries, async ({ request }) => {
+    const payload = (await request.json()) as {
+      title?: string
+      date?: string
+      repeatYearly?: boolean
+      note?: string
+    }
+    const title = payload.title?.trim()
+    if (!title || !payload.date) {
+      return HttpResponse.json({ message: '名称与日期不能为空' }, { status: 400 })
+    }
+    const now = nowIso()
+    const item: Anniversary = {
+      id: newId(),
+      title,
+      date: payload.date,
+      repeatYearly: payload.repeatYearly ?? false,
+      note: payload.note?.trim() || undefined,
+      createdAt: now,
+      updatedAt: now,
+      userId: LOCAL_USER_ID,
+    }
+    saveAnniversaries([item, ...listAnniversaries()])
+    return HttpResponse.json(item, { status: 201 })
+  }),
+
+  http.patch(`${API_ENDPOINTS.anniversaries}/:id`, async ({ request, params }) => {
+    const payload = (await request.json()) as {
+      title?: string
+      date?: string
+      repeatYearly?: boolean
+      note?: string | null
+    }
+    const items = listAnniversaries()
+    const index = items.findIndex((item) => item.id === params.id)
+    if (index < 0) {
+      return HttpResponse.json({ message: 'not found' }, { status: 404 })
+    }
+    const current = items[index]
+    const updated: Anniversary = {
+      ...current,
+      title: payload.title?.trim() || current.title,
+      date: payload.date || current.date,
+      repeatYearly: payload.repeatYearly ?? current.repeatYearly,
+      note:
+        payload.note === null
+          ? undefined
+          : payload.note !== undefined
+            ? payload.note.trim() || undefined
+            : current.note,
+      updatedAt: nowIso(),
+    }
+    items[index] = updated
+    saveAnniversaries(items)
+    return HttpResponse.json(updated)
+  }),
+
+  http.delete(`${API_ENDPOINTS.anniversaries}/:id`, ({ params }) => {
+    const id = String(params.id)
+    if (!listAnniversaries().some((item) => item.id === id)) {
+      return HttpResponse.json({ message: 'not found' }, { status: 404 })
+    }
+    deleteAnniversary(id)
     return new HttpResponse(null, { status: 204 })
   }),
 ]

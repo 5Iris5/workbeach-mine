@@ -3,9 +3,16 @@
  * 数据依据国务院办公厅 2026 年节假日安排通知。
  * 后续后端阶段可替换为服务端数据源。
  */
+export interface HolidayPeriod {
+  name: string
+  start: string
+  end: string
+}
+
 interface HolidayYear {
   holidays: string[]
   extraWorkdays: string[]
+  periods: HolidayPeriod[]
 }
 
 function range(from: string, to: string): string[] {
@@ -22,18 +29,29 @@ function range(from: string, to: string): string[] {
   return result
 }
 
+function buildYear(
+  periods: HolidayPeriod[],
+  extraWorkdays: string[],
+): HolidayYear {
+  return {
+    periods,
+    holidays: periods.flatMap((period) => range(period.start, period.end)),
+    extraWorkdays,
+  }
+}
+
 export const holidayCalendar: Record<number, HolidayYear> = {
-  2026: {
-    holidays: [
-      ...range('2026-01-01', '2026-01-03'),
-      ...range('2026-02-15', '2026-02-23'),
-      ...range('2026-04-04', '2026-04-06'),
-      ...range('2026-05-01', '2026-05-05'),
-      ...range('2026-06-19', '2026-06-21'),
-      ...range('2026-09-25', '2026-09-27'),
-      ...range('2026-10-01', '2026-10-07'),
+  2026: buildYear(
+    [
+      { name: '元旦', start: '2026-01-01', end: '2026-01-03' },
+      { name: '春节', start: '2026-02-15', end: '2026-02-23' },
+      { name: '清明节', start: '2026-04-04', end: '2026-04-06' },
+      { name: '劳动节', start: '2026-05-01', end: '2026-05-05' },
+      { name: '端午节', start: '2026-06-19', end: '2026-06-21' },
+      { name: '中秋节', start: '2026-09-25', end: '2026-09-27' },
+      { name: '国庆节', start: '2026-10-01', end: '2026-10-07' },
     ],
-    extraWorkdays: [
+    [
       '2026-01-04',
       '2026-02-14',
       '2026-02-28',
@@ -41,7 +59,17 @@ export const holidayCalendar: Record<number, HolidayYear> = {
       '2026-09-20',
       '2026-10-10',
     ],
-  },
+  ),
+}
+
+/** 当年已收录的法定假期名称与起止日期；未收录年份返回空数组 */
+export function listHolidayPeriods(year: number): HolidayPeriod[] {
+  return holidayCalendar[year]?.periods ?? []
+}
+
+/** 当年所有法定放假日期 */
+export function holidayDatesOfYear(year: number): string[] {
+  return holidayCalendar[year]?.holidays ?? []
 }
 
 export function isWorkday(date: Date): boolean {

@@ -6,6 +6,9 @@ import {
   LOCAL_USER_ID,
   OTHER_TOPIC_ID,
   OTHER_TOPIC_NAME,
+  type AnnualGoal,
+  type AnnualGoalBlock,
+  type Anniversary,
   type FocusGoal,
   type FocusSession,
   type FocusTopic,
@@ -35,6 +38,8 @@ const KEYS = {
   focusGoals: 'workbeach.focus-goals',
   focusTopics: 'workbeach.focus-topics',
   lifeCards: 'workbeach.life-cards',
+  annualGoals: 'workbeach.annual-goals',
+  anniversaries: 'workbeach.anniversaries',
 } as const
 
 const LIFE_CARDS_INIT_KEY = 'workbeach.life-cards-initialized'
@@ -651,4 +656,108 @@ export function saveLifeCards(items: LifeCard[]): void {
 
 export function deleteLifeCard(id: string): void {
   saveLifeCards(listLifeCards().filter((card) => card.id !== id))
+}
+
+interface LegacyAnnualGoal {
+  id: string
+  year: number
+  title: string
+  tag?: string
+  note?: string
+  done?: boolean
+  createdAt: string
+  updatedAt: string
+  userId: string
+}
+
+type StoredAnnualGoal = AnnualGoal | LegacyAnnualGoal
+
+/** 旧版「一条目标一条记录」结构 → 勾选框行；同一年的多份内容合并成一份文档 */
+function migrateAnnualGoal(item: StoredAnnualGoal): AnnualGoal {
+  if ('blocks' in item && Array.isArray(item.blocks)) {
+    return {
+      ...item,
+      blocks: item.blocks
+        .filter((block): block is AnnualGoalBlock => Boolean(block && block.id))
+        .map((block) => ({
+          id: block.id,
+          type: block.type === 'check' ? 'check' : 'text',
+          text: block.text ?? '',
+          checked: block.type === 'check' ? Boolean(block.checked) : undefined,
+        })),
+    }
+  }
+  const legacy = item as LegacyAnnualGoal
+  return {
+    id: legacy.id,
+    year: legacy.year,
+    blocks: [
+      {
+        id: legacy.id,
+        type: 'check',
+        text: legacy.title,
+        checked: Boolean(legacy.done),
+      },
+    ],
+    createdAt: legacy.createdAt,
+    updatedAt: legacy.updatedAt,
+    userId: legacy.userId,
+  }
+}
+
+/** 年度清单不注入示例数据，初始为真正空态；读取口做旧数据迁移与字段兜底 */
+export function listAnnualGoals(): AnnualGoal[] {
+  const stored = listForUser<StoredAnnualGoal>(KEYS.annualGoals)
+  const docs = stored.map(migrateAnnualGoal)
+  const needsWrite = stored.some(
+    (item, index) =>
+      !('blocks' in item) ||
+      !Array.isArray(item.blocks) ||
+      JSON.stringify(item.blocks) !== JSON.stringify(docs[index].blocks),
+  )
+
+  // 同一年份只保留一份文档，其余合并进最早那份（避免旧数据产生多个同年文档）
+  const byYear = new Map<number, AnnualGoal>()
+  for (const doc of [...docs].sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
+    const current = byYear.get(doc.year)
+    if (!current) {
+      byYear.set(doc.year, doc)
+      continue
+    }
+    const seen = new Set(current.blocks.map((block) => block.id))
+    current.blocks.push(...doc.blocks.filter((block) => !seen.has(block.id)))
+    current.updatedAt = doc.updatedAt > current.updatedAt ? doc.updatedAt : current.updatedAt
+  }
+  const result = [...byYear.values()]
+  if (needsWrite || result.length !== stored.length) saveAnnualGoals(result)
+  return result
+}
+
+export function saveAnnualGoals(items: AnnualGoal[]): void {
+  const others = readJson<AnnualGoal[]>(KEYS.annualGoals, []).filter(
+    (item) => item.userId !== LOCAL_USER_ID,
+  )
+  writeJson(KEYS.annualGoals, [...others, ...items])
+}
+
+export function deleteAnnualGoal(id: string): void {
+  saveAnnualGoals(listAnnualGoals().filter((goal) => goal.id !== id))
+}
+
+export function listAnniversaries(): Anniversary[] {
+  return listForUser<Anniversary>(KEYS.anniversaries).map((item) => ({
+    ...item,
+    repeatYearly: item.repeatYearly ?? false,
+  }))
+}
+
+export function saveAnniversaries(items: Anniversary[]): void {
+  const others = readJson<Anniversary[]>(KEYS.anniversaries, []).filter(
+    (item) => item.userId !== LOCAL_USER_ID,
+  )
+  writeJson(KEYS.anniversaries, [...others, ...items])
+}
+
+export function deleteAnniversary(id: string): void {
+  saveAnniversaries(listAnniversaries().filter((item) => item.id !== id))
 }
