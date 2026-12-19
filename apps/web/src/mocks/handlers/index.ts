@@ -11,6 +11,7 @@ import {
   type Habit,
   type HabitCheckIn,
   type HealthGoal,
+  type LifeCard,
   type MoodEntry,
   type Note,
   type Schedule,
@@ -18,6 +19,7 @@ import {
   type UserSettings,
 } from '@workbeach/shared'
 import {
+  deleteLifeCard,
   deleteTask,
   listFocusGoals,
   listFocusSessions,
@@ -25,6 +27,7 @@ import {
   listHabitCheckIns,
   listHabits,
   listHealthGoals,
+  listLifeCards,
   listMoodEntries,
   listNotes,
   listSchedules,
@@ -36,6 +39,7 @@ import {
   saveHabitCheckIns,
   saveHabits,
   saveHealthGoals,
+  saveLifeCards,
   saveMoodEntries,
   saveNotes,
   saveSchedules,
@@ -197,22 +201,57 @@ export const handlers = [
   }),
 
   http.get(API_ENDPOINTS.notes, ({ request }) => {
+    const q = param(request, 'q')?.trim().toLowerCase()
+    const tag = param(request, 'tag')?.trim()
+    const date = param(request, 'date')
+    const from = param(request, 'from')
+    const to = param(request, 'to')
     const limit = Number(param(request, 'limit') ?? 0)
     let notes = listNotes().sort(
       (a, b) =>
         Number(b.pinned) - Number(a.pinned) ||
         b.createdAt.localeCompare(a.createdAt),
     )
+    if (date || from || to) {
+      notes = notes.filter((note) => {
+        const day = formatDate(new Date(note.createdAt))
+        if (date && day !== date) return false
+        if (from && day < from) return false
+        if (to && day > to) return false
+        return true
+      })
+    }
+    if (tag) notes = notes.filter((note) => (note.tags ?? []).includes(tag))
+    if (q) {
+      notes = notes.filter((note) =>
+        [note.title ?? '', note.content, ...(note.tags ?? [])]
+          .join(' ')
+          .toLowerCase()
+          .includes(q),
+      )
+    }
     if (limit > 0) notes = notes.slice(0, limit)
     return HttpResponse.json(notes)
   }),
 
   http.post(API_ENDPOINTS.notes, async ({ request }) => {
-    const payload = (await request.json()) as { content: string }
+    const payload = (await request.json()) as {
+      title?: string | null
+      content?: string
+      imageUrl?: string | null
+      tags?: string[]
+    }
+    const content = payload.content?.trim()
+    if (!content) {
+      return HttpResponse.json({ message: '内容不能为空' }, { status: 400 })
+    }
     const now = nowIso()
     const note: Note = {
       id: newId(),
-      content: payload.content,
+      title: payload.title?.trim() || undefined,
+      content,
+      imageUrl: payload.imageUrl || undefined,
+      tags: [...new Set((payload.tags ?? []).map((tag) => tag.trim()).filter(Boolean))],
       pinned: false,
       createdAt: now,
       updatedAt: now,
@@ -223,20 +262,49 @@ export const handlers = [
   }),
 
   http.patch(`${API_ENDPOINTS.notes}/:id`, async ({ request, params }) => {
-    const payload = (await request.json()) as { pinned?: boolean }
+    const payload = (await request.json()) as {
+      title?: string | null
+      content?: string
+      imageUrl?: string | null
+      tags?: string[]
+      pinned?: boolean
+    }
     const notes = listNotes()
     const index = notes.findIndex((note) => note.id === params.id)
     if (index < 0) {
       return HttpResponse.json({ message: 'not found' }, { status: 404 })
     }
+    const current = notes[index]
     const updated: Note = {
-      ...notes[index],
-      pinned: payload.pinned ?? notes[index].pinned,
+      ...current,
+      title:
+        payload.title === null
+          ? undefined
+          : payload.title !== undefined
+            ? payload.title.trim() || undefined
+            : current.title,
+      content: payload.content?.trim() || current.content,
+      imageUrl:
+        payload.imageUrl === null
+          ? undefined
+          : payload.imageUrl !== undefined
+            ? payload.imageUrl || undefined
+            : current.imageUrl,
+      tags:
+        payload.tags !== undefined
+          ? [...new Set(payload.tags.map((tag) => tag.trim()).filter(Boolean))]
+          : current.tags,
+      pinned: payload.pinned ?? current.pinned,
       updatedAt: nowIso(),
     }
     notes[index] = updated
     saveNotes(notes)
     return HttpResponse.json(updated)
+  }),
+
+  http.delete(`${API_ENDPOINTS.notes}/:id`, ({ params }) => {
+    saveNotes(listNotes().filter((note) => note.id !== params.id))
+    return new HttpResponse(null, { status: 204 })
   }),
 
   http.get(API_ENDPOINTS.schedules, ({ request }) => {
@@ -296,6 +364,16 @@ export const handlers = [
     items[index] = updated
     saveSchedules(items)
     return HttpResponse.json(updated)
+  }),
+
+  http.delete(`${API_ENDPOINTS.schedules}/:id`, ({ params }) => {
+    const id = String(params.id)
+    const items = listSchedules()
+    if (!items.some((item) => item.id === id)) {
+      return HttpResponse.json({ message: 'not found' }, { status: 404 })
+    }
+    saveSchedules(items.filter((item) => item.id !== id))
+    return new HttpResponse(null, { status: 204 })
   }),
 
   http.get(API_ENDPOINTS.habits, ({ request }) => {
@@ -695,6 +773,112 @@ export const handlers = [
     )
     saveFocusSessions(sessions)
     saveFocusTopics(topics.filter((topic) => topic.id !== id))
+    return new HttpResponse(null, { status: 204 })
+  }),
+
+  http.get(API_ENDPOINTS.lifeCards, ({ request }) => {
+    const q = param(request, 'q')?.trim().toLowerCase()
+    const tag = param(request, 'tag')?.trim()
+    const date = param(request, 'date')
+    const from = param(request, 'from')
+    const to = param(request, 'to')
+    const limit = Number(param(request, 'limit') ?? 0)
+
+    let items = listLifeCards().sort(
+      (a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt),
+    )
+    if (date) items = items.filter((item) => item.date === date)
+    if (from) items = items.filter((item) => item.date >= from)
+    if (to) items = items.filter((item) => item.date <= to)
+    if (tag) items = items.filter((item) => item.tags.includes(tag))
+    if (q) {
+      items = items.filter((item) =>
+        [item.title, item.content.replace(/<[^>]*>/g, ''), ...item.tags]
+          .join(' ')
+          .toLowerCase()
+          .includes(q),
+      )
+    }
+    if (limit > 0) items = items.slice(0, limit)
+    return HttpResponse.json(items)
+  }),
+
+  http.get(`${API_ENDPOINTS.lifeCards}/:id`, ({ params }) => {
+    const card = listLifeCards().find((item) => item.id === params.id)
+    if (!card) return HttpResponse.json({ message: 'not found' }, { status: 404 })
+    return HttpResponse.json(card)
+  }),
+
+  http.post(API_ENDPOINTS.lifeCards, async ({ request }) => {
+    const payload = (await request.json()) as {
+      title?: string
+      date?: string
+      imageUrl?: string | null
+      tags?: string[]
+      content?: string
+    }
+    const title = payload.title?.trim()
+    if (!title) {
+      return HttpResponse.json({ message: '标题不能为空' }, { status: 400 })
+    }
+    const now = nowIso()
+    const card: LifeCard = {
+      id: newId(),
+      title,
+      date: payload.date || todayKey(),
+      imageUrl: payload.imageUrl ?? undefined,
+      tags: [...new Set((payload.tags ?? []).map((tag) => tag.trim()).filter(Boolean))],
+      content: payload.content ?? '',
+      createdAt: now,
+      updatedAt: now,
+      userId: LOCAL_USER_ID,
+    }
+    saveLifeCards([card, ...listLifeCards()])
+    return HttpResponse.json(card, { status: 201 })
+  }),
+
+  http.patch(`${API_ENDPOINTS.lifeCards}/:id`, async ({ request, params }) => {
+    const payload = (await request.json()) as {
+      title?: string
+      date?: string
+      imageUrl?: string | null
+      tags?: string[]
+      content?: string
+    }
+    const items = listLifeCards()
+    const index = items.findIndex((item) => item.id === params.id)
+    if (index < 0) {
+      return HttpResponse.json({ message: 'not found' }, { status: 404 })
+    }
+    const current = items[index]
+    const updated: LifeCard = {
+      ...current,
+      title: payload.title?.trim() || current.title,
+      date: payload.date || current.date,
+      imageUrl:
+        payload.imageUrl === null
+          ? undefined
+          : payload.imageUrl !== undefined
+            ? payload.imageUrl
+            : current.imageUrl,
+      tags:
+        payload.tags !== undefined
+          ? [...new Set(payload.tags.map((tag) => tag.trim()).filter(Boolean))]
+          : current.tags,
+      content: payload.content ?? current.content,
+      updatedAt: nowIso(),
+    }
+    items[index] = updated
+    saveLifeCards(items)
+    return HttpResponse.json(updated)
+  }),
+
+  http.delete(`${API_ENDPOINTS.lifeCards}/:id`, ({ params }) => {
+    const id = String(params.id)
+    if (!listLifeCards().some((item) => item.id === id)) {
+      return HttpResponse.json({ message: 'not found' }, { status: 404 })
+    }
+    deleteLifeCard(id)
     return new HttpResponse(null, { status: 204 })
   }),
 ]

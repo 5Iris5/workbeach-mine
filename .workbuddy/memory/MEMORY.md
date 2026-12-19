@@ -13,7 +13,7 @@
 ## 当前左侧菜单（2026-12-16 最终状态）
 01 Today：今日、聊天
 02 Calendar：学习、日历
-03 Life：健康、生活、灵感（灵感 path /inspiration，2026-12-16 已落地到导航，页面暂占位）
+03 Life：健康、生活、灵感（灵感 path /inspiration，2026-12-19 已落地首版）
 04 Work：自动化（任务）、知识库
 05 Efficiency：记忆、统计复盘
 底部：个人设置
@@ -83,6 +83,18 @@
 - 默认数据自愈：`db.ts` 的 `ensureHealthDefaults()` 在读取口幂等补足 8 项健康习惯与 `HealthGoal` 默认值（早睡 23:30 / 早起 09:00 / 喝水 1200ml，无年龄/性别字段），老数据路径也能拿到。
 - 打卡判定：晚间目标（早睡）以中午 12:00 为日界，跨零点 00:30 相对 23:30 判失败；早间目标（早起）按当天时刻直接比较。失败不加标记、不计入完成数，仍显示记录的时间/数值；喝水 ≥ 目标、称重有数值、护肤/做饭选 ≥1 项即成功；泡脚点击切换；早睡/早起再次点击覆盖时间。运动卡占 8 个分母但不计完成，子页面暂不开发（点击提示暂未开放）。
 - 健康目标：早睡目标「一周只允许修改一次」，以周一日期 `sleepTimeUpdatedWeek` 判锁定、周一 00:00 自动解锁，PATCH 侧返回 409；睡觉时长只读自动计算（早睡→早起打卡时间差，无 ≥1h 有效区间时默认 7.5h）；起始体重留空自动取最早称重、运动计算体重留空自动跟随最近称重；其余项可编辑持久化。
+
+## 生活页 /life（2026-12-19 落地）
+- 左右布局：左侧图文卡片**等宽等高网格**（用户 2026-12-19 要求由 CSS columns 瀑布流改为 `display:grid` 三列 + `grid-auto-rows:1fr`，封面统一 4:3，`≤1280px` 两列、`≤720px` 一列），卡片默认展示图片+年月日+标题+标签；右侧「时间轴」只读、按天由近到远。
+- 日程唯一写入口是 Today「今日安排」：去掉 health/life 分类过滤与下拉、去掉「显示进度」与进度条，新增每条删除；时间轴读同一份 `Schedule` 同步展示。右上角只留 `ArrowUpRight` 图标（默认即 `--accent`）跳 `/life`。
+- 卡片增改查拆成两个独立子页：编辑 `/life/edit`、`/life/edit/:id`（TipTap 富文本，飞书/语雀式写作，封面与正文图经 Canvas 压缩）；阅读 `/life/:id`（文章排版）。实体 `LifeCard` 走 `/api/life-cards`，mock key `workbeach.life-cards` + 读取口自愈。
+
+## 灵感页 /inspiration（2026-12-19 落地首版）
+- 左右布局：左侧**真瀑布流**图文卡片（CSS columns 3 列 + break-inside:avoid + 错落封面比例；与生活页当前等宽等高网格刻意不同），右侧只读时间轴按天由近到远、今天置顶。
+- **草稿与记录严格分离（用户明确要求）**：Today 右栏「草稿自动保存到本地」只写 localStorage 独立 key `workbeach.note-draft`，不进 `/api/notes`、不进灵感页；只有点「保存为一条记录」才 `POST /api/notes` 生成 `Note`，灵感页卡片与时间轴只认这一步，成功后清除草稿。**灵感页不注入任何示例 Note，初始为真正空态**。
+- **写入入口有两处**：Today 右栏 QUICK NOTE / 浮动便签的「保存为一条记录」，以及灵感页 header 右上「写灵感」→ 瀑布流内新建面板（同样「保存为一条记录」）。两处共用 `Note` 实体、`/api/notes` 与 `NoteFormPanel`；灵感页另提供卡片内编辑与删除。
+- `Note` 扩展可选 `imageUrl/tags`，PATCH 全字段 + DELETE，读取口做字段兜底。toolbar 搜索与标签 chips 仅过滤左侧卡片，右侧时间轴始终全量、只读。
+- 表单面板（新建/编辑共用）：原位展开封面缩略/更换/移除 + 标题/正文/标签 + 取消/保存，复用 `compressImage`。卡片无 border、表单控件保留 border。
 
 ## 实机验证提示
 - 本机 agent-browser 无 Chrome 且自动下载容易超时，直接用 `agent-browser open <url> --executable-path "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"` 复用系统 Edge；输入框改写用 `fill` 而非 `type`（后者是追加）。

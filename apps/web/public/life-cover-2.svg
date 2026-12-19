@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-label="旧书店插画">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e6edf5"/>
+      <stop offset="1" stop-color="#d8e3ee"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="520" fill="url(#bg)"/>
+  <circle cx="190" cy="120" r="54" fill="#fff9ec" opacity=".85"/>
+  <rect x="120" y="372" width="560" height="20" rx="10" fill="#b8a699"/>
+  <rect x="180" y="300" width="230" height="72" rx="6" fill="#e9c9bc"/>
+  <rect x="196" y="288" width="214" height="16" rx="4" fill="#f6e3d9"/>
+  <rect x="430" y="316" width="190" height="56" rx="6" fill="#a9c1cf"/>
+  <rect x="444" y="304" width="164" height="15" rx="4" fill="#dbe8f0"/>
+  <rect x="240" y="232" width="200" height="68" rx="6" fill="#c9b8d4"/>
+  <rect x="254" y="220" width="186" height="16" rx="4" fill="#ebe1f0"/>
+  <path d="M480 220 C470 180 500 160 515 140 C530 165 555 185 540 220 Z" fill="#9cb69c"/>
+  <path d="M515 220 V150" stroke="#7d997c" stroke-width="4" stroke-linecap="round"/>
+  <rect x="492" y="212" width="48" height="24" rx="6" fill="#d6a995"/>
+  <path d="M80 430 H720" stroke="#fffaf3" stroke-width="3" opacity=".55"/>
+</svg>

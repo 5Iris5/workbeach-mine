@@ -476,6 +476,22 @@ a.study-card:hover {
   gap: 14px;
 }
 
+.day-life-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--accent);
+}
+
+.day-life-link:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
 .text-btn {
   border: 0;
   background: transparent;
@@ -510,22 +526,70 @@ a.study-card:hover {
 .schedule-item {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   font-size: 13px;
-}
-
-.schedule-time {
-  width: 48px;
-  color: var(--text-muted);
 }
 
 .schedule-title {
   flex: 1;
+  min-width: 0;
+}
+
+.schedule-time {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 11px;
+  white-space: nowrap;
 }
 
 .schedule-done {
   color: var(--accent);
   font-size: 11px;
+  white-space: nowrap;
+}
+
+.schedule-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.schedule-confirm-text {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.schedule-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0.65;
+  transition: opacity 0.15s, background 0.15s, color 0.15s;
+}
+
+.schedule-item:hover .schedule-icon-btn,
+.schedule-icon-btn:focus-visible {
+  opacity: 1;
+}
+
+.schedule-icon-btn:hover {
+  background: var(--surface-2);
+  color: var(--accent);
+}
+
+.schedule-icon-btn.danger {
+  opacity: 1;
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .rail-eyebrow {
@@ -860,6 +924,10 @@ a.study-card:hover {
 }
 
 .pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
   border: 0;
   background: transparent;
   color: var(--border);

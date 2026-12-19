@@ -1,0 +1,715 @@
+.insp-page {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 28px 34px 60px;
+}
+
+.insp-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.insp-eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.insp-title {
+  margin: 4px 0 2px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.insp-subtitle {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.insp-write-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.insp-write-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.insp-error {
+  margin: 16px 0 0;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.insp-toolbar-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin: 22px 0 24px;
+}
+
+.insp-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 280px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+.insp-search:focus-within {
+  border-color: var(--accent);
+}
+
+.insp-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.insp-search input::placeholder {
+  color: var(--text-muted);
+}
+
+.insp-search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.insp-tag-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.insp-filter-chip {
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.insp-filter-chip:hover {
+  color: var(--accent);
+}
+
+.insp-filter-chip.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.insp-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+.insp-main {
+  min-width: 0;
+}
+
+/* 左侧瀑布流图文卡片 */
+.insp-masonry {
+  column-count: 3;
+  column-gap: 18px;
+}
+
+.insp-card {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  margin-bottom: 18px;
+  break-inside: avoid;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: transform 0.18s, box-shadow 0.18s;
+  vertical-align: top;
+}
+
+.insp-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px rgba(90, 70, 60, 0.11);
+}
+
+.insp-card-cover {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.insp-masonry > .insp-card:nth-child(3n + 1) .insp-card-cover {
+  aspect-ratio: 4 / 3;
+}
+
+.insp-masonry > .insp-card:nth-child(3n + 2) .insp-card-cover {
+  aspect-ratio: 3 / 4;
+}
+
+.insp-masonry > .insp-card:nth-child(3n) .insp-card-cover {
+  aspect-ratio: 1 / 1;
+}
+
+.insp-card-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.insp-pin-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: rgba(255, 253, 250, 0.92);
+  color: var(--accent);
+}
+
+.insp-card-tools {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.insp-card:hover .insp-card-tools,
+.insp-card-tools:focus-within {
+  opacity: 1;
+}
+
+.insp-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 253, 250, 0.92);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.insp-icon-btn:hover {
+  color: var(--accent);
+}
+
+.insp-card-body {
+  padding: 14px 16px 16px;
+}
+
+.insp-card-date {
+  color: var(--text-muted);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.insp-card-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 6px 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.insp-card-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.insp-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.insp-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.insp-card-confirm {
+  position: absolute;
+  inset: auto 12px 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 12px;
+}
+
+.insp-card-confirm span {
+  flex: 1;
+}
+
+.insp-confirm-yes {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+/* 卡片内轻量编辑面板 */
+.insp-card-editing:hover {
+  transform: none;
+}
+
+.insp-card-create .insp-edit-head {
+  background: var(--accent);
+  color: #fff;
+}
+
+.insp-card-create .insp-icon-btn {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+.insp-card-create .insp-icon-btn:hover {
+  color: #fff;
+}
+
+.insp-edit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px 10px 14px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.insp-edit-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.insp-edit-head .insp-icon-btn {
+  background: rgba(255, 253, 250, 0.75);
+}
+
+.insp-edit-body {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 14px;
+}
+
+.insp-edit-cover-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.insp-edit-cover-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f7ece7, #f2e8f4);
+  color: var(--text-muted);
+  overflow: hidden;
+}
+
+.insp-edit-cover-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.insp-edit-cover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.insp-cover-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.insp-cover-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.insp-cover-btn.is-muted {
+  color: var(--text-muted);
+}
+
+.insp-edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.insp-edit-field > span {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.insp-edit-field input,
+.insp-edit-field textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.5;
+  outline: none;
+  resize: vertical;
+}
+
+.insp-edit-field input::placeholder,
+.insp-edit-field textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.insp-edit-field input:focus,
+.insp-edit-field textarea:focus {
+  border-color: var(--accent);
+}
+
+.insp-edit-error {
+  margin: 0;
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.insp-edit-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.insp-btn-ghost,
+.insp-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 13px;
+  border-radius: 9px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.insp-btn-ghost {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.insp-btn-ghost:hover {
+  color: var(--text);
+}
+
+.insp-btn-primary {
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.insp-btn-primary:hover {
+  opacity: 0.9;
+}
+
+.insp-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.insp-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 180px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.insp-text-action {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* 右侧只读时间轴 */
+.insp-timeline-panel {
+  position: sticky;
+  top: 24px;
+  max-height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 20px 24px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.insp-timeline-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.insp-timeline-hint {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.insp-timeline {
+  position: relative;
+  margin-top: 16px;
+  padding-left: 20px;
+  overflow-y: auto;
+}
+
+.insp-timeline::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 5px;
+  width: 1px;
+  background: var(--border);
+}
+
+.insp-timeline-day {
+  position: relative;
+  padding-bottom: 22px;
+}
+
+.insp-timeline-day:last-child {
+  padding-bottom: 0;
+}
+
+.insp-timeline-dot {
+  position: absolute;
+  top: 7px;
+  left: -20px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.insp-timeline-day.is-today .insp-timeline-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.insp-timeline-date {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.insp-timeline-monthday {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.insp-timeline-day.is-today .insp-timeline-monthday {
+  color: var(--accent);
+}
+
+.insp-timeline-weekday {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.insp-timeline-empty {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.insp-timeline-items {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.insp-timeline-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.insp-timeline-time {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 11px;
+  padding-top: 1px;
+}
+
+.insp-timeline-title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.insp-timeline-pin {
+  flex: none;
+  color: var(--accent);
+  margin-top: 2px;
+}
+
+@media (max-width: 1280px) {
+  .insp-masonry {
+    column-count: 2;
+  }
+
+  .insp-masonry > .insp-card:nth-child(3n + 1) .insp-card-cover,
+  .insp-masonry > .insp-card:nth-child(3n + 2) .insp-card-cover,
+  .insp-masonry > .insp-card:nth-child(3n) .insp-card-cover {
+    aspect-ratio: 4 / 3;
+  }
+
+  .insp-masonry > .insp-card:nth-child(2n) .insp-card-cover {
+    aspect-ratio: 5 / 4;
+  }
+}
+
+@media (max-width: 1000px) {
+  .insp-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .insp-timeline-panel {
+    position: static;
+    max-height: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .insp-page {
+    padding: 22px 18px 48px;
+  }
+
+  .insp-masonry {
+    column-count: 1;
+  }
+
+  .insp-masonry > .insp-card:nth-child(n) .insp-card-cover {
+    aspect-ratio: 4 / 3;
+  }
+}

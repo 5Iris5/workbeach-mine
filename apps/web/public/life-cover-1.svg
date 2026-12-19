@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-label="窗边午后插画">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbe6dd"/>
+      <stop offset="1" stop-color="#f4d3c8"/>
+    </linearGradient>
+    <linearGradient id="light" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff7e8" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#fff7e8" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="520" fill="url(#bg)"/>
+  <circle cx="600" cy="140" r="76" fill="#fff3de" opacity=".9"/>
+  <rect x="140" y="90" width="360" height="330" rx="16" fill="#fffaf3" opacity=".85"/>
+  <rect x="160" y="110" width="320" height="290" rx="8" fill="#f8e2d2"/>
+  <path d="M160 290 Q260 240 340 285 T480 265 V400 H160 Z" fill="#e7b9a8" opacity=".65"/>
+  <path d="M320 110 V400 M160 255 H480" stroke="#fffaf3" stroke-width="12"/>
+  <rect x="520" y="360" width="180" height="18" rx="9" fill="#d8a996"/>
+  <rect x="560" y="300" width="34" height="60" rx="6" fill="#9fb899"/>
+  <ellipse cx="577" cy="292" rx="36" ry="18" fill="#b7cdb0"/>
+  <ellipse cx="558" cy="275" rx="22" ry="14" fill="#a4c09b" transform="rotate(-28 558 275)"/>
+  <path d="M140 90 L480 90 L760 520 L360 520 Z" fill="url(#light)"/>
+</svg>

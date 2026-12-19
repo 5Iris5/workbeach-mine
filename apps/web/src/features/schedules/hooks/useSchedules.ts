@@ -24,3 +24,11 @@ export function useSetScheduleDone() {
     onSuccess: () => client.invalidateQueries({ queryKey: ['schedules'] }),
   })
 }
+
+export function useDeleteSchedule() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => scheduleApi.remove(id),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['schedules'] }),
+  })
+}

@@ -13,6 +13,9 @@ interface TodayRailProps {
   onOpenFloatingNote: () => void
 }
 
+/** 仅草稿本地暂存，与 Note 记录（灵感页数据源）严格隔离 */
+const NOTE_DRAFT_KEY = 'workbeach.note-draft'
+
 const MOOD_OPTIONS: {
   value: MoodValue
   icon: PastelIconName
@@ -62,8 +65,15 @@ export function TodayRail({ today, onOpenFloatingNote }: TodayRailProps) {
   const moodQuery = useMood(today)
   const setMood = useSetMood()
   const createNote = useCreateNote()
-  const [noteDraft, setNoteDraft] = useState('')
+  const [noteDraft, setNoteDraft] = useState(
+    () => window.localStorage.getItem(NOTE_DRAFT_KEY) ?? '',
+  )
   const [now, setNow] = useState(new Date())
+
+  useEffect(() => {
+    if (noteDraft) window.localStorage.setItem(NOTE_DRAFT_KEY, noteDraft)
+    else window.localStorage.removeItem(NOTE_DRAFT_KEY)
+  }, [noteDraft])
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000)
@@ -81,7 +91,8 @@ export function TodayRail({ today, onOpenFloatingNote }: TodayRailProps) {
   async function handleSaveNote() {
     const content = noteDraft.trim()
     if (!content) return
-    await createNote.mutateAsync(content)
+    await createNote.mutateAsync({ content })
+    window.localStorage.removeItem(NOTE_DRAFT_KEY)
     setNoteDraft('')
   }
 
@@ -186,7 +197,7 @@ export function TodayRail({ today, onOpenFloatingNote }: TodayRailProps) {
             浮动便签 <ArrowUpRight size={12} />
           </button>
         </div>
-        <div className="note-autosave">自动保存到本地</div>
+        <div className="note-autosave">草稿自动保存到本地</div>
       </section>
 
       <div className="rail-encourage">

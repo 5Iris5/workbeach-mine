@@ -44,4 +44,6 @@ export const scheduleApi = {
       method: 'PATCH',
       body: JSON.stringify({ done }),
     }),
+  remove: (id: string) =>
+    apiFetch<void>(`${API_ENDPOINTS.schedules}/${id}`, { method: 'DELETE' }),
 }

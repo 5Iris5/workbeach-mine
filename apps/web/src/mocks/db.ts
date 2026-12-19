@@ -13,6 +13,7 @@ import {
   type HabitCheckIn,
   type HabitDomain,
   type HealthGoal,
+  type LifeCard,
   type MoodEntry,
   type Note,
   type Schedule,
@@ -33,7 +34,10 @@ const KEYS = {
   focusSessions: 'workbeach.focus-sessions',
   focusGoals: 'workbeach.focus-goals',
   focusTopics: 'workbeach.focus-topics',
+  lifeCards: 'workbeach.life-cards',
 } as const
+
+const LIFE_CARDS_INIT_KEY = 'workbeach.life-cards-initialized'
 
 const FOCUS_SESSION_MIGRATION_KEY = 'workbeach.focus-session-v2'
 const FOCUS_TOPIC_MIGRATION_KEY = 'workbeach.focus-topic-other-v1'
@@ -106,6 +110,67 @@ function seedDaySchedules(date: string): Schedule[] {
       userId: LOCAL_USER_ID,
     },
   ]
+}
+
+function defaultLifeCards(now: string): LifeCard[] {
+  return [
+    {
+      id: crypto.randomUUID(),
+      title: '窗边的午后',
+      date: todayKey(),
+      imageUrl: '/life-cover-1.svg',
+      tags: ['日常', '随手记'],
+      content:
+        '<h2>慢下来的一个小时</h2><p>阳光落在书桌的一角，泡了一杯热茶，把手机反扣在桌上。什么也不赶，只是坐着发了会儿呆。</p><blockquote><p>生活不总是要被填满，留白也是一部分。</p></blockquote><p>后来顺手整理了窗台上的两盆绿植，给叶子擦了擦灰。</p>',
+      createdAt: now,
+      updatedAt: now,
+      userId: LOCAL_USER_ID,
+    },
+    {
+      id: crypto.randomUUID(),
+      title: '周末去逛了旧书店',
+      date: offsetDate(-1),
+      imageUrl: '/life-cover-2.svg',
+      tags: ['散步', '城市'],
+      content:
+        '<p>街角那家旧书店开门很晚，推门进去全是纸张和木头的味道。老板在柜台后慢慢整理一摞旧杂志，没有催人。</p><ul><li>翻到一本夹着干花的诗集</li><li>买了两张明信片，准备寄给朋友</li></ul><p>走出去的时候天刚好放晴，顺路绕河堤走了一圈。</p>',
+      createdAt: now,
+      updatedAt: now,
+      userId: LOCAL_USER_ID,
+    },
+    {
+      id: crypto.randomUUID(),
+      title: '给房间换了一束花',
+      date: offsetDate(-3),
+      imageUrl: '/life-cover-3.svg',
+      tags: ['生活', '家居'],
+      content:
+        '<p>路过花店挑了一小束洋甘菊，回家剪掉茎底，换进玻璃瓶里。屋里一下子亮了些。</p><p>顺带把桌面也收拾干净，丢掉攒了几天的旧票据。</p>',
+      createdAt: now,
+      updatedAt: now,
+      userId: LOCAL_USER_ID,
+    },
+    {
+      id: crypto.randomUUID(),
+      title: '最近在读的一本小书',
+      date: offsetDate(-6),
+      tags: ['阅读', '摘录'],
+      content:
+        '<p>这本书写得很轻，适合睡前读两页。摘下喜欢的一句：</p><blockquote><p>把注意力放回眼前具体的小事，日子会变得可触摸一些。</p></blockquote><p>打算读完再写一篇短一点的读书笔记。</p>',
+      createdAt: now,
+      updatedAt: now,
+      userId: LOCAL_USER_ID,
+    },
+  ]
+}
+
+/** 读取口幂等自愈：老数据路径首次访问也能拿到示例，删空后不会复活 */
+function ensureLifeCardDefaults(): void {
+  if (window.localStorage.getItem(LIFE_CARDS_INIT_KEY)) return
+  window.localStorage.setItem(LIFE_CARDS_INIT_KEY, '1')
+  const existing = readJson<LifeCard[]>(KEYS.lifeCards, [])
+  if (existing.some((card) => card.userId === LOCAL_USER_ID)) return
+  writeJson(KEYS.lifeCards, [...existing, ...defaultLifeCards(new Date().toISOString())])
 }
 
 type StoredFocusSession = Omit<
@@ -335,6 +400,7 @@ function ensureSeeded(): void {
   if (window.localStorage.getItem(KEYS.tasks)) {
     migrateExistingStorage()
     ensureHealthDefaults()
+    ensureLifeCardDefaults()
     return
   }
   const today = todayKey()
@@ -419,6 +485,7 @@ function ensureSeeded(): void {
   writeJson(KEYS.focusGoals, [])
   writeJson(KEYS.focusTopics, defaultFocusTopics(now))
   ensureHealthDefaults()
+  ensureLifeCardDefaults()
 }
 
 function listForUser<T extends { userId: string }>(key: string): T[] {
@@ -450,11 +517,17 @@ export function listNotes(): Note[] {
   return listForUser<Note>(KEYS.notes).map((note) => ({
     ...note,
     pinned: note.pinned ?? false,
+    tags: note.tags ?? [],
+    imageUrl: note.imageUrl ?? '',
   }))
 }
 
+/** 写回时保留其他用户数据，确保 userId 隔离 */
 export function saveNotes(notes: Note[]): void {
-  saveAll(KEYS.notes, notes)
+  const others = readJson<Note[]>(KEYS.notes, []).filter(
+    (note) => note.userId !== LOCAL_USER_ID,
+  )
+  writeJson(KEYS.notes, [...others, ...notes])
 }
 
 export function listSchedules(): Schedule[] {
@@ -556,4 +629,26 @@ export function listFocusTopics(): FocusTopic[] {
 
 export function saveFocusTopics(items: FocusTopic[]): void {
   saveAll(KEYS.focusTopics, items)
+}
+
+export function listLifeCards(): LifeCard[] {
+  ensureSeeded()
+  ensureLifeCardDefaults()
+  return listForUser<LifeCard>(KEYS.lifeCards).map((card) => ({
+    ...card,
+    tags: card.tags ?? [],
+    content: card.content ?? '',
+  }))
+}
+
+/** 写回时保留其他用户数据，确保 userId 隔离 */
+export function saveLifeCards(items: LifeCard[]): void {
+  const others = readJson<LifeCard[]>(KEYS.lifeCards, []).filter(
+    (card) => card.userId !== LOCAL_USER_ID,
+  )
+  writeJson(KEYS.lifeCards, [...others, ...items])
+}
+
+export function deleteLifeCard(id: string): void {
+  saveLifeCards(listLifeCards().filter((card) => card.id !== id))
 }

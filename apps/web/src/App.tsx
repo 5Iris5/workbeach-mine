@@ -4,11 +4,20 @@ import { PlaceholderPage } from './pages/PlaceholderPage'
 import { TodayPage } from './features/today/TodayPage'
 import { LearningPage } from './features/learning/LearningPage'
 import { HealthPage } from './features/health/HealthPage'
+import { LifePage } from './features/life/LifePage'
+import { LifeEditorPage } from './features/life/LifeEditorPage'
+import { LifeArticlePage } from './features/life/LifeArticlePage'
+import { InspirationPage } from './features/inspiration/InspirationPage'
 import { navGroups, settingsItem } from './navigation'
 
 export default function App() {
   const routes = [...navGroups.flatMap((group) => group.items), settingsItem].filter(
-    (item) => item.path !== '/today' && item.path !== '/learning' && item.path !== '/health',
+    (item) =>
+      item.path !== '/today' &&
+      item.path !== '/learning' &&
+      item.path !== '/health' &&
+      item.path !== '/life' &&
+      item.path !== '/inspiration',
   )
 
   return (
@@ -18,6 +27,11 @@ export default function App() {
         <Route path="/today" element={<TodayPage />} />
         <Route path="/learning" element={<LearningPage />} />
         <Route path="/health" element={<HealthPage />} />
+        <Route path="/life" element={<LifePage />} />
+        <Route path="/life/edit" element={<LifeEditorPage />} />
+        <Route path="/life/edit/:id" element={<LifeEditorPage />} />
+        <Route path="/life/:id" element={<LifeArticlePage />} />
+        <Route path="/inspiration" element={<InspirationPage />} />
         {routes.map((item) => (
           <Route
             key={item.path}

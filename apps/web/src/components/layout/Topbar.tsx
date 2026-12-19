@@ -8,7 +8,11 @@ interface TopbarProps {
 export function Topbar({ onOpenMenu }: TopbarProps) {
   const location = useLocation()
   const allItems = [...navGroups.flatMap((group) => group.items), settingsItem]
-  const current = allItems.find((item) => item.path === location.pathname)
+  const current = allItems.find(
+    (item) =>
+      location.pathname === item.path ||
+      (item.path !== '/' && location.pathname.startsWith(`${item.path}/`)),
+  )
   const userName = import.meta.env.VITE_CURRENT_USER_NAME || '未登录'
 
   return (

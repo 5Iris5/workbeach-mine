@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { X } from 'lucide-react'
+import { Star, X } from 'lucide-react'
 import { useCreateNote, useNotes, useSetNotePinned } from '../../notes/hooks/useNotes'
 
 interface FloatingNoteProps {
@@ -9,7 +9,7 @@ interface FloatingNoteProps {
 
 export function FloatingNote({ open, onClose }: FloatingNoteProps) {
   const [draft, setDraft] = useState('')
-  const notesQuery = useNotes(10)
+  const notesQuery = useNotes({ limit: 10 })
   const createNote = useCreateNote()
   const setPinned = useSetNotePinned()
   const panelRef = useRef<HTMLDivElement>(null)
@@ -48,7 +48,7 @@ export function FloatingNote({ open, onClose }: FloatingNoteProps) {
   async function handleSave() {
     const content = draft.trim()
     if (!content) return
-    await createNote.mutateAsync(content)
+    await createNote.mutateAsync({ content })
     setDraft('')
   }
 
@@ -77,7 +77,7 @@ export function FloatingNote({ open, onClose }: FloatingNoteProps) {
       />
       <div className="floating-note-actions">
         <button type="button" className="primary-btn" onClick={() => void handleSave()}>
-          保存
+          保存为一条记录
         </button>
       </div>
       <ul className="floating-note-list">
@@ -91,7 +91,7 @@ export function FloatingNote({ open, onClose }: FloatingNoteProps) {
                 setPinned.mutate({ id: note.id, pinned: !note.pinned })
               }
             >
-              ★
+              <Star size={13} strokeWidth={1.9} />
             </button>
             <span>{note.content}</span>
           </li>

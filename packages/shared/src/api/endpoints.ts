@@ -19,4 +19,5 @@ export const API_ENDPOINTS = {
   focusSessions: `${API_PREFIX}/focus-sessions`,
   focusGoals: `${API_PREFIX}/focus-goals`,
   focusTopics: `${API_PREFIX}/focus-topics`,
+  lifeCards: `${API_PREFIX}/life-cards`,
 } as const

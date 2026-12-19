@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { ArrowUpRight, PanelsTopLeft } from 'lucide-react'
-import type { ScheduleCategory } from '@workbeach/shared'
+import { Link } from 'react-router-dom'
+import { ArrowUpRight, Check, Trash2, X } from 'lucide-react'
 import {
   useCreateSchedule,
+  useDeleteSchedule,
   useSchedules,
 } from '../../schedules/hooks/useSchedules'
 
@@ -10,32 +11,28 @@ interface DayScheduleCardProps {
   today: string
 }
 
-type DayCategory = Extract<ScheduleCategory, 'health' | 'life'>
-
 export function DayScheduleCard({ today }: DayScheduleCardProps) {
   const [adding, setAdding] = useState(false)
   const [draft, setDraft] = useState('')
-  const [addCategory, setAddCategory] = useState<DayCategory>('health')
-  const [showProgress, setShowProgress] = useState(false)
+  const [confirmId, setConfirmId] = useState<string | null>(null)
 
-  const schedulesQuery = useSchedules({
-    date: today,
-    categories: ['health', 'life'],
-  })
+  // 今日安排与生活页时间轴共用同一套 Schedule，不再按健康/生活分类过滤
+  const schedulesQuery = useSchedules({ date: today })
   const createSchedule = useCreateSchedule()
+  const deleteSchedule = useDeleteSchedule()
   const schedules = schedulesQuery.data ?? []
-  const doneCount = schedules.filter((item) => item.done).length
 
   async function handleAdd() {
     const title = draft.trim()
     if (!title) return
-    await createSchedule.mutateAsync({
-      title,
-      date: today,
-      category: addCategory,
-    })
+    await createSchedule.mutateAsync({ title, date: today })
     setDraft('')
     setAdding(false)
+  }
+
+  async function handleDelete(id: string) {
+    await deleteSchedule.mutateAsync(id)
+    setConfirmId(null)
   }
 
   return (
@@ -43,27 +40,11 @@ export function DayScheduleCard({ today }: DayScheduleCardProps) {
       <div className="day-heading">
         <h2 className="panel-title">今日安排</h2>
         <div className="day-actions">
-          <button
-            type="button"
-            className="text-btn"
-            onClick={() => setShowProgress((value) => !value)}
-          >
-            <PanelsTopLeft size={12} /> {showProgress ? '隐藏进度' : '显示进度'}
-          </button>
-          <a className="text-btn" href="/calendar">
-            打开日历 <ArrowUpRight size={12} />
-          </a>
+          <Link className="day-life-link" to="/life" aria-label="打开生活页">
+            <ArrowUpRight size={15} strokeWidth={1.9} />
+          </Link>
         </div>
       </div>
-
-      {showProgress && schedules.length > 0 && (
-        <div className="progress-track">
-          <div
-            className="progress-fill"
-            style={{ width: `${(doneCount / schedules.length) * 100}%` }}
-          />
-        </div>
-      )}
 
       {schedules.length === 0 && !adding ? (
         <div className="empty-line">
@@ -76,11 +57,41 @@ export function DayScheduleCard({ today }: DayScheduleCardProps) {
         <div className="schedule-list">
           {schedules.map((item) => (
             <div className="schedule-item" key={item.id}>
+              <span className="schedule-title">{item.title}</span>
+              {item.done && <span className="schedule-done">已完成</span>}
               <span className="schedule-time">
                 {item.allDay ? '全天' : item.startTime ?? ''}
               </span>
-              <span className="schedule-title">{item.title}</span>
-              {item.done && <span className="schedule-done">已完成</span>}
+              {confirmId === item.id ? (
+                <span className="schedule-confirm">
+                  <span className="schedule-confirm-text">删除？</span>
+                  <button
+                    type="button"
+                    className="schedule-icon-btn danger"
+                    aria-label="确认删除"
+                    onClick={() => void handleDelete(item.id)}
+                  >
+                    <Check size={13} strokeWidth={2.2} />
+                  </button>
+                  <button
+                    type="button"
+                    className="schedule-icon-btn"
+                    aria-label="取消删除"
+                    onClick={() => setConfirmId(null)}
+                  >
+                    <X size={13} strokeWidth={2.2} />
+                  </button>
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  className="schedule-icon-btn"
+                  aria-label={`删除${item.title}`}
+                  onClick={() => setConfirmId(item.id)}
+                >
+                  <Trash2 size={13} strokeWidth={1.8} />
+                </button>
+              )}
             </div>
           ))}
           {!adding && (
@@ -93,17 +104,6 @@ export function DayScheduleCard({ today }: DayScheduleCardProps) {
 
       {adding && (
         <div className="inline-form">
-          <select
-            className="inline-select"
-            aria-label="安排分类"
-            value={addCategory}
-            onChange={(event) =>
-              setAddCategory(event.target.value as DayCategory)
-            }
-          >
-            <option value="health">健康</option>
-            <option value="life">生活</option>
-          </select>
           <input
             className="inline-input"
             value={draft}
