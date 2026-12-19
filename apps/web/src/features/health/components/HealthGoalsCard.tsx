@@ -62,7 +62,7 @@ export function HealthGoalsCard({
     },
     {
       key: 'wakeTime',
-      label: '早起起床时间',
+      label: '起床时间',
       hint: '起床时间默认09:00，可修改',
       value: goal?.wakeTime ?? HEALTH_WAKE_TIME_DEFAULT,
     },

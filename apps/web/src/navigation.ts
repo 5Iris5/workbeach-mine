@@ -54,7 +54,7 @@ export const navGroups: NavGroup[] = [
     index: '04',
     label: 'Work',
     items: [
-      { label: '自动化（任务）', path: '/automation', icon: 'automation' },
+      { label: '自动化', path: '/automation', icon: 'automation' },
       { label: '知识库', path: '/knowledge', icon: 'knowledge' },
     ],
   },

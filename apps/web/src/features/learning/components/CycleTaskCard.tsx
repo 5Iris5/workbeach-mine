@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Plus, X } from 'lucide-react'
 import type { Task, TaskCycle } from '@workbeach/shared'
 import { periodRange, shiftDate } from '../../../lib/date'
 import {
@@ -155,7 +155,8 @@ function CycleSection({
           </div>
         ) : (
           <button type="button" className="text-action cycle-add" onClick={() => setAdding(true)}>
-            + 添加任务
+            <Plus size={13} strokeWidth={2} />
+            添加任务
           </button>
         ))}
     </div>

@@ -32,6 +32,12 @@
   border-radius: 10px;
   padding: 5px 12px;
   font-size: 14px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.datebar-nav button:not(:disabled):hover {
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .datebar-nav button:disabled {
@@ -45,6 +51,12 @@
   padding: 6px 10px;
   background: var(--surface);
   color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.datebar-nav input:focus {
+  outline: none;
+  border-color: var(--accent);
 }
 
 .datebar-today {
@@ -118,9 +130,10 @@
 }
 
 .timer-clock {
-  font-size: 56px;
+  font-size: 58px;
   font-weight: 500;
-  line-height: 1.1;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
@@ -203,13 +216,21 @@
 }
 
 .goal-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 0;
   background: transparent;
   color: var(--accent);
-  font-size: 15px;
   line-height: 1;
-  padding: 2px 4px;
+  padding: 3px;
+  border-radius: 6px;
   cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.goal-edit:hover {
+  background: var(--accent-soft);
 }
 
 .goal-input {
@@ -280,8 +301,9 @@
   gap: 4px;
   padding: 16px 8px;
   border-radius: 12px;
-  border: 1px solid var(--surface-2);
+  background: var(--surface-2);
   color: var(--text-muted);
+  transition: transform 0.15s ease, background 0.2s ease;
 }
 
 .checkin-slot:last-child {
@@ -289,8 +311,12 @@
 }
 
 .checkin-slot.lit {
-  background: var(--accent-soft);
+  background: linear-gradient(135deg, #fbe7ed 0%, var(--accent-soft) 60%, #fdf4f6 100%);
   color: var(--accent);
+}
+
+.checkin-slot:hover {
+  transform: translateY(-1px);
 }
 
 .slot-mark {
@@ -349,76 +375,62 @@
 .cycle-grid {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 18px;
 }
 
 .cycle-section {
   min-width: 0;
-  padding: 14px 16px;
+  padding: 22px 24px;
   border-radius: 12px;
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-/* 三个周期各自的柔和底色，与工作台暖色系协调 */
+.cycle-section:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(90, 70, 60, 0.05), 0 12px 24px rgba(90, 70, 60, 0.07);
+}
+
+/* 三个周期各自沿原柔和底色做 135° 浅渐变；删除按钮沿用全局灰色 */
 .cycle-day {
-  background: #f8f5fd;
-}
-
-/* 日任务卡勾选框与添加按钮用紫色系；删除按钮沿用全局灰色 */
-.cycle-day .task-check {
-  border-color: #a786db;
-  color: #a786db;
-}
-
-.cycle-day .task-check.checked {
-  background: #a786db;
-  color: #fff;
-}
-
-.cycle-day .cycle-add {
-  color: #a786db;
+  --cycle-accent: #a786db;
+  background: linear-gradient(135deg, #f0e8fc 0%, #f8f5fd 52%, #fdfbff 100%);
 }
 
 .cycle-week {
-  background: #fafdf3;
-}
-
-/* 周任务卡勾选框、翻页与添加按钮用绿色系；删除按钮沿用全局灰色 */
-.cycle-week .task-check {
-  border-color: #99d167;
-  color: #99d167;
-}
-
-.cycle-week .task-check.checked {
-  background: #99d167;
-  color: #fff;
-}
-
-.cycle-week .cycle-pager button,
-.cycle-week .cycle-add {
-  color: #99d167;
+  --cycle-accent: #99d167;
+  background: linear-gradient(135deg, #ecf8d9 0%, #fafdf3 52%, #fdfff9 100%);
 }
 
 .cycle-month {
-  background: #f5f9ff;
+  --cycle-accent: #639fff;
+  background: linear-gradient(135deg, #e6f0ff 0%, #f5f9ff 52%, #fbfdff 100%);
 }
 
-/* 月任务卡勾选框与翻页按钮用蓝色系；删除按钮沿用全局灰色 */
-.cycle-month .task-check {
-  border-color: #639fff;
-  color: #639fff;
+.cycle-section .task-check {
+  border-color: var(--cycle-accent);
+  color: var(--cycle-accent);
 }
 
-.cycle-month .task-check.checked {
-  background: #639fff;
+.cycle-section .task-check.checked {
+  background: var(--cycle-accent);
   color: #fff;
 }
 
-.cycle-month .cycle-pager button {
-  color: #639fff;
+.cycle-section .cycle-pager button,
+.cycle-section .cycle-add,
+.cycle-section .inline-add .text-action {
+  color: var(--cycle-accent);
 }
 
-.cycle-month .cycle-add {
-  color: #639fff;
+/* 内联添加表单：输入框边框与保存按钮跟随该周期的添加按钮色 */
+.cycle-section .inline-input,
+.cycle-section .inline-input:focus {
+  border-color: var(--cycle-accent);
+}
+
+.cycle-section .inline-add .pill-btn {
+  background: var(--cycle-accent);
 }
 
 .cycle-section-head {
@@ -649,4 +661,69 @@
   border-radius: 3px;
   background: var(--accent);
   color: #fff;
+}
+
+/* 学习页整体质感微调：进度条、空态、卡片内距与轻量 hover */
+.learning-page .panel {
+  padding: 22px 24px;
+}
+
+/* 周期任务外层只是透明容器，取消 .panel 内距，让日任务与学习标签卡片及标题顶部齐平 */
+.learning-page .cycle-card {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.learning-page .progress-fill {
+  background: linear-gradient(90deg, #e0698b 0%, var(--accent) 100%);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.learning-page .primary-btn,
+.learning-page .pill-btn,
+.learning-page .topic-chip,
+.learning-page .tab {
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.learning-page .primary-btn:hover,
+.learning-page .pill-btn:hover {
+  transform: translateY(-1px);
+}
+
+.learning-page .topic-picker .topic-chip:hover:not(:disabled):not(.active) {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.daily-record-card .empty-state {
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 30px 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #faf4ef 0%, var(--surface-2) 100%);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.daily-record-card .empty-state svg {
+  color: var(--accent);
+  opacity: 0.65;
+}
+
+.cycle-section .cycle-label {
+  color: var(--text);
+  letter-spacing: 0.01em;
+}
+
+.record-item {
+  transition: background 0.15s ease;
+}
+
+.record-item:hover {
+  background: var(--accent-soft);
 }

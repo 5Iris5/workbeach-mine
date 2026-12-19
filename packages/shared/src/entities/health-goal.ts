@@ -4,7 +4,7 @@ export interface HealthGoal {
   sleepTime: string
   /** 最近一次修改早睡目标所属自然周的周一日期 YYYY-MM-DD */
   sleepTimeUpdatedWeek?: string
-  /** 早起起床时间 HH:mm */
+  /** 起床时间 HH:mm */
   wakeTime: string
   /** 每日喝水目标 ml */
   waterTargetMl: number

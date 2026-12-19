@@ -29,11 +29,11 @@ describe('navigation', () => {
     expect(life?.items.map((item) => item.label)).toEqual(['健康', '生活', '灵感'])
   })
 
-  it('puts 知识库 after 自动化（任务） under Work', () => {
+  it('puts 知识库 after 自动化 under Work', () => {
     const work = navGroups.find((group) => group.index === '04')
     expect(work?.label).toBe('Work')
     expect(work?.items.map((item) => item.label)).toEqual([
-      '自动化（任务）',
+      '自动化',
       '知识库',
     ])
   })

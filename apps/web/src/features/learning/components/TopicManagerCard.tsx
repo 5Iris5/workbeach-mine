@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { X } from 'lucide-react'
+import { Plus, X } from 'lucide-react'
 import {
   useCreateFocusTopic,
   useDeleteFocusTopic,
@@ -33,7 +33,8 @@ export function TopicManagerCard({ readOnly }: TopicManagerCardProps) {
         <h2 className="panel-title">学习标签</h2>
         {!readOnly && (
           <button type="button" className="text-action" onClick={() => setAdding(true)}>
-            + 新增
+            <Plus size={13} strokeWidth={2} />
+            新增
           </button>
         )}
       </header>

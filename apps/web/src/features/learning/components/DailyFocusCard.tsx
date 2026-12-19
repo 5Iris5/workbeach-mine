@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Clock } from 'lucide-react'
 import { useFocusSessions } from '../../focus/hooks/useFocusSessions'
 
 /** 卡片内只按当前选中日期展示专注项，状态可切换 */
@@ -60,6 +60,7 @@ export function DailyFocusCard({ date }: DailyFocusCardProps) {
 
       {items.length === 0 ? (
         <div className="empty-state">
+          <Clock size={20} strokeWidth={1.6} aria-hidden="true" />
           <span>{status === 'completed' ? '这天还没有已完成的专注项。' : '这天没有未完成的专注项。'}</span>
         </div>
       ) : (

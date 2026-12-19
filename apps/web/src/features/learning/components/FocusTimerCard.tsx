@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FocusDurationMode } from '@workbeach/shared'
+import { Pencil } from 'lucide-react'
 import {
   useCreateFocusSession,
   useFocusGoal,
@@ -242,7 +243,7 @@ export function FocusTimerCard({ date, readOnly }: FocusTimerCardProps) {
                   aria-label="编辑今日目标"
                   onClick={startEditGoal}
                 >
-                  ✎
+                  <Pencil size={14} strokeWidth={1.8} />
                 </button>
               )}
             </>

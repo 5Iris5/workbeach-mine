@@ -2,6 +2,7 @@
 
 ## 项目定位
 个人工作台，网页版 + 手机版（PWA），数据云存储。单仓 monorepo，前端先行。
+品牌名（2026-12-19 用户拍板）：侧边栏徽标 `D`、名称 `ONE DAY` 大写（原 M / MY SPACE），顶栏面包屑同步为 `ONE DAY / ...`。
 
 ## 已确定的架构约定（新对话请沿用，不要擅自改选型）
 - 单仓 monorepo（pnpm workspace + Turbo），不拆前后端两个仓。apps/web = React + TS + Vite + React Router + TanStack Query；packages/shared = 前后端共享类型与 API 契约；packages/config = 共享 TS/ESLint 配置。
@@ -14,7 +15,7 @@
 01 Today：今日、聊天
 02 Calendar：学习、日历
 03 Life：健康、生活、灵感（灵感 path /inspiration，2026-12-19 已落地首版）
-04 Work：自动化（任务）、知识库
+04 Work：自动化、知识库（2026-12-19 去掉「（任务）」后缀）
 05 Efficiency：记忆、统计复盘
 底部：个人设置
 菜单定义在 apps/web/src/navigation.ts，测试在 navigation.test.ts。
@@ -62,6 +63,7 @@
 - 排查手法：`curl http://127.0.0.1:5173/src/features/today/today.css | grep __vite__css` 看是否为空。
 
 ## UI 风格约定（长期，后续一律遵循）
+- **学习页日/周/月任务卡用 135° 浅渐变**（2026-12-19）：在各自原底色上做浅→更浅渐变，强调色与表单配色不变（日 `#a786db` / 周 `#99d167` / 月 `#639fff`）；卡片仍无边框，用 `--shadow-soft` 与底色区分。
 - **勾选框统一用正方形效果**：18×18、3px 小圆角，禁止圆形（50%/999px）。适用于今日重点任务、学习页日/周/月任务卡的 `.task-check`，以及今后任何新增的勾选框。选中态沿用 `--accent` 填充 + 白色 ✓。
 - 非勾选框的圆形元素（头像、周历小圆点、三段式打卡的 ○ 状态符）不受此约束。
 - **菜单项前缀用图标，不用小圆点**：图标库统一用 `lucide-react`（2026-12-17 定，替代早期手写内联 SVG）。分层约定：`navigation.ts` 保持纯数据，`NavItem` 带 `icon: NavIconName` 字符串 id；`components/layout/NavIcon.tsx` 用 `Record<NavIconName, LucideIcon>` 把 id 映射到 lucide 具名组件，渲染时 `size={16} strokeWidth={1.8}`（对齐原内联 SVG 视觉）；颜色由 `.nav-icon` 的 currentColor + `.nav-link` 状态控制（默认 `--text-muted`，hover/选中 `--accent`）。后续新增菜单项：在 `NavIconName` 加工整名 → 在 NavIcon.tsx 的 ICONS 映射补对应 lucide 组件；新增页面图标也优先取 lucide。只用命名导入以便 tree-shaking，禁止 `import * as icons` 或命名空间动态取值。

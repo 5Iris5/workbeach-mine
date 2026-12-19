@@ -1,3 +1,4 @@
+import { Menu } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
 import { navGroups, settingsItem } from '../../navigation'
 
@@ -23,10 +24,10 @@ export function Topbar({ onOpenMenu }: TopbarProps) {
         aria-label="打开菜单"
         onClick={onOpenMenu}
       >
-        ☰
+        <Menu size={18} strokeWidth={1.8} />
       </button>
       <div className="breadcrumb">
-        MY SPACE / {current?.label ?? '工作台'}
+        ONE DAY / {current?.label ?? '工作台'}
       </div>
       <div className="topbar-spacer" />
       <input

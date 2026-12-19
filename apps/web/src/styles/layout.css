@@ -55,7 +55,8 @@
   width: 38px;
   height: 38px;
   border-radius: 12px;
-  background: var(--accent);
+  background: linear-gradient(135deg, #e2688a 0%, var(--accent) 60%, #bd3b5f 100%);
+  box-shadow: 0 4px 12px rgba(210, 69, 107, 0.22);
   color: #fff;
   font-weight: 600;
   font-size: 18px;
@@ -63,7 +64,7 @@
 
 .brand-name {
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   font-size: 14px;
 }
 
@@ -164,6 +165,9 @@
   border-radius: 10px;
   width: 36px;
   height: 36px;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
 }
 
 .breadcrumb {

@@ -11,9 +11,9 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   return (
     <aside className={`sidebar${open ? ' open' : ''}`}>
       <div className="brand">
-        <div className="brand-mark">M</div>
+        <div className="brand-mark">D</div>
         <div>
-          <div className="brand-name">MY SPACE</div>
+          <div className="brand-name">ONE DAY</div>
           <div className="brand-sub">WORK · STUDY · LIFE</div>
         </div>
       </div>
