@@ -30,7 +30,7 @@ export function TopicManagerCard({ readOnly }: TopicManagerCardProps) {
   return (
     <section className="panel topic-card">
       <header className="panel-head">
-        <h2 className="panel-title">学习标签</h2>
+        <h2 className="panel-title">标签</h2>
         {!readOnly && (
           <button type="button" className="text-action" onClick={() => setAdding(true)}>
             <Plus size={13} strokeWidth={2} />

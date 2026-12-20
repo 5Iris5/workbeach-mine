@@ -13,9 +13,9 @@
 
 ## 当前左侧菜单（2026-12-16 最终状态）
 01 Today：今日、聊天
-02 Calendar：学习、日历
+02 Calendar：专注、日历（2026-12-20 菜单「学习」改名「专注」，路由仍 /learning）
 03 Life：健康、生活、灵感（灵感 path /inspiration，2026-12-19 已落地首版）
-04 Work：自动化、知识库（2026-12-19 去掉「（任务）」后缀）
+04 AUTOMATIC：自动化、知识库（2026-12-19 去掉「（任务）」后缀；2026-12-20 分组名 Work → AUTOMATIC）
 05 Efficiency：记忆、统计复盘
 底部：个人设置
 菜单定义在 apps/web/src/navigation.ts，测试在 navigation.test.ts。
@@ -32,8 +32,8 @@
 - 下班时间可配置；倒计时样式由实现方按现有 UI 自行规划（被打码区域）。
 - 插画用图片资源，先放占位图。
 - 日程、习惯、打卡：本期今日页只做**静态展示**；完整交互留给后续各自的独立页面。
-- 底部还有三张卡片：学习专注（学习域）、工作进度（自动化任务域）、健康习惯（健康域）。2026-12-18 起「学习专注」已真实关联 `GET /api/focus-sessions/summary?date=today`（显示 `Xh Ym` + 今日完成番茄数，无「占位」标签，点击跳转 `/learning`）；「工作进度」仍为占位；「健康习惯」跳转 `/health`。
-- 「工作」分类的任务归属 04 Work / 自动化（任务）。
+- 底部还有三张卡片：学习专注（学习域）、工作进度（自动化任务域）、健康习惯（健康域）。2026-12-18 起「学习专注」已真实关联 `GET /api/focus-sessions/summary?date=today`（显示 `Xh Ym` + 今日完成番茄数，无「占位」标签，点击跳转 `/learning`）；「工作进度」2026-12-20 起关联当日 `work` 分类日任务（`focusDate=today, cycle=day, categories=['work']`），显示 `已完成/总数` 与完成率，去掉「占位」与 `▣` 字符；「健康习惯」跳转 `/health`。
+- 「工作」分类的任务归属 04 AUTOMATIC / 自动化。
 - Quick Note 定位：**桌面便签式的快速捕捉工具**（粘贴到桌面）；其记录时间轴计划独立为 Life 下新增菜单「灵感」（用户提出，待确认后落地）。
 - 05 Efficiency / 记忆 重新定位：不再是简单记忆条目，而是**自动化（任务）与知识库自动运行功能的来源审计面板**——可查看来源、纠正、停用，让记错的内容有处理途径。现有 MemoryItem（content + importance）不足以承载，需重定契约；这会是写操作，且需自动化/知识库暴露来源数据。
 - 灵感 vs 记忆的分工：灵感 = 用户主动记下的内容；记忆 = 系统自动记住的内容及其管控。
@@ -52,8 +52,8 @@
 - Today 页首版已实现：`apps/web/src/features/today/`（TodayPage + 组件 + today.css），`/today` 路由已挂载；其他菜单仍为 PlaceholderPage。
 - 新增实体契约在 `packages/shared/src/entities/`，筛选参数在 `apps/web/src/mocks/handlers/index.ts`，日期/节假日工具在 `apps/web/src/lib/date.ts` 与 `holidays.ts`。
 - MSW 必须在 public/ 下有 `mockServiceWorker.js`（已生成，package.json 已记录 workerDirectory）；此前缺失导致 mock 数据从未生效，排查此类问题先查该文件。
-- Today 数据域划分（用户 2026-12-16 拍板）：欢迎卡「安排」= 当日健康打卡数（仅待办/安排高亮）；今日重点任务只放 study/work 任务（标签仅 全部/学习/工作）；今日安排只放 health/life 日程。Task/Schedule 查询支持 `categories` 多分类参数，统一按条件取子集。本周日历圆点也由 study/work 任务的 focusDate 决定（有任务才显示），脚注按当日任务数动态显示「今日无任务 · 日程留白」。
-- Today 右栏「每日习惯」卡片已于 2026-12-18 移除，替换为「今日心情」：使用 Pastel SVG（低落/有点累/平静/开心），点击按日期保存；新增 `MoodEntry` 实体与 `/api/moods?date=` / `PUT /api/moods/:date`，每用户每天一条。欢迎卡的「安排」统计仍来自健康打卡数，不受移除右栏习惯卡片影响。
+- Today 数据域划分（2026-12-20 更新）：欢迎卡「安排」= 今日安排的当日 Schedule 条数（原为健康打卡数，已按用户要求改为与「今日安排」联动；待办/安排仍高亮）；今日重点任务只放 study/work 日任务（标签仅 全部/学习/工作）；今日安排展示当日全部 Schedule（不再按 health/life 过滤）。Task/Schedule 查询支持 `categories` 多分类参数，统一按条件取子集。本周日历圆点也由 study/work 任务的 focusDate 决定（有任务才显示），脚注按当日任务数动态显示「今日无任务 · 日程留白」。
+- Today 右栏「每日习惯」卡片已于 2026-12-18 移除，替换为「今日心情」：使用 Pastel SVG（低落/有点累/平静/开心），点击按日期保存；新增 `MoodEntry` 实体与 `/api/moods?date=` / `PUT /api/moods/:date`，每用户每天一条。欢迎卡的「安排」统计 2026-12-20 起改为来自「今日安排」日程条数，不再取健康打卡数。
 - Today 布局（用户明确要求）：整体左右两栏，右栏从顶部与欢迎卡齐平；左主区内「今日重点任务」与「本周日历」并排左右布局，今日安排与底部三卡在左主区下方。响应式：≤1300px 内部两卡堆叠，≤1000px 整体单栏。
 
 ## 故障排查：页面样式全部丢失（2026-12-16）
@@ -63,7 +63,7 @@
 - 排查手法：`curl http://127.0.0.1:5173/src/features/today/today.css | grep __vite__css` 看是否为空。
 
 ## UI 风格约定（长期，后续一律遵循）
-- **学习页日/周/月任务卡用 135° 浅渐变**（2026-12-19）：在各自原底色上做浅→更浅渐变，强调色与表单配色不变（日 `#a786db` / 周 `#99d167` / 月 `#639fff`）；卡片仍无边框，用 `--shadow-soft` 与底色区分。
+- **专注页日/周/月任务卡用 135° 浅渐变**（2026-12-19）：在各自原底色上做浅→更浅渐变，强调色与表单配色不变（日 `#a786db` / 周 `#99d167` / 月 `#639fff`）；卡片仍无边框，用 `--shadow-soft` 与底色区分。2026-12-20 起按「学习 / 工作」分段切换，一次只显示当前分类的日/周/月 3 张卡（默认学习），Today 今日重点任务仍只取 study + day。
 - **勾选框统一用正方形效果**：18×18、3px 小圆角，禁止圆形（50%/999px）。适用于今日重点任务、学习页日/周/月任务卡的 `.task-check`，以及今后任何新增的勾选框。选中态沿用 `--accent` 填充 + 白色 ✓。
 - 非勾选框的圆形元素（头像、周历小圆点、三段式打卡的 ○ 状态符）不受此约束。
 - **菜单项前缀用图标，不用小圆点**：图标库统一用 `lucide-react`（2026-12-17 定，替代早期手写内联 SVG）。分层约定：`navigation.ts` 保持纯数据，`NavItem` 带 `icon: NavIconName` 字符串 id；`components/layout/NavIcon.tsx` 用 `Record<NavIconName, LucideIcon>` 把 id 映射到 lucide 具名组件，渲染时 `size={16} strokeWidth={1.8}`（对齐原内联 SVG 视觉）；颜色由 `.nav-icon` 的 currentColor + `.nav-link` 状态控制（默认 `--text-muted`，hover/选中 `--accent`）。后续新增菜单项：在 `NavIconName` 加工整名 → 在 NavIcon.tsx 的 ICONS 映射补对应 lucide 组件；新增页面图标也优先取 lucide。只用命名导入以便 tree-shaking，禁止 `import * as icons` 或命名空间动态取值。

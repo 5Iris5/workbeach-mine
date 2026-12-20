@@ -12,15 +12,15 @@ describe('navigation', () => {
     ])
   })
 
-  it('puts 学习 before 日历 under Calendar', () => {
+  it('puts 专注 before 日历 under Calendar', () => {
     const calendar = navGroups.find((group) => group.index === '02')
     expect(calendar?.label).toBe('Calendar')
-    expect(calendar?.items.map((item) => item.label)).toEqual(['学习', '日历'])
+    expect(calendar?.items.map((item) => item.label)).toEqual(['专注', '日历'])
   })
 
-  it('puts Life before Work', () => {
+  it('puts Life before AUTOMATIC', () => {
     expect(navGroups[2]?.label).toBe('Life')
-    expect(navGroups[3]?.label).toBe('Work')
+    expect(navGroups[3]?.label).toBe('AUTOMATIC')
   })
 
   it('turns 03 into Life with 健康, 生活 and 灵感', () => {
@@ -29,9 +29,9 @@ describe('navigation', () => {
     expect(life?.items.map((item) => item.label)).toEqual(['健康', '生活', '灵感'])
   })
 
-  it('puts 知识库 after 自动化 under Work', () => {
+  it('puts 知识库 after 自动化 under AUTOMATIC', () => {
     const work = navGroups.find((group) => group.index === '04')
-    expect(work?.label).toBe('Work')
+    expect(work?.label).toBe('AUTOMATIC')
     expect(work?.items.map((item) => item.label)).toEqual([
       '自动化',
       '知识库',

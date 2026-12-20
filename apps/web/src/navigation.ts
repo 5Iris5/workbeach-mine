@@ -37,7 +37,7 @@ export const navGroups: NavGroup[] = [
     index: '02',
     label: 'Calendar',
     items: [
-      { label: '学习', path: '/learning', icon: 'study' },
+      { label: '专注', path: '/learning', icon: 'study' },
       { label: '日历', path: '/calendar', icon: 'calendar' },
     ],
   },
@@ -52,7 +52,7 @@ export const navGroups: NavGroup[] = [
   },
   {
     index: '04',
-    label: 'Work',
+    label: 'AUTOMATIC',
     items: [
       { label: '自动化', path: '/automation', icon: 'automation' },
       { label: '知识库', path: '/knowledge', icon: 'knowledge' },

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Check, ChevronLeft, ChevronRight, Plus, X } from 'lucide-react'
-import type { Task, TaskCycle } from '@workbeach/shared'
+import type { Task, TaskCategory, TaskCycle } from '@workbeach/shared'
 import { periodRange, shiftDate } from '../../../lib/date'
 import {
   useCreateTask,
@@ -20,12 +20,19 @@ const CYCLES: { value: TaskCycle; label: string }[] = [
   { value: 'month', label: '月' },
 ]
 
+const CATEGORIES: { value: TaskCategory; label: string }[] = [
+  { value: 'study', label: '学习' },
+  { value: 'work', label: '工作' },
+]
+
 function CycleSection({
   cycle,
+  category,
   anchor,
   readOnly,
 }: {
   cycle: TaskCycle
+  category: TaskCategory
   anchor: string
   readOnly: boolean
 }) {
@@ -34,7 +41,7 @@ function CycleSection({
   const range = periodRange(shiftedAnchor, cycle)
 
   const query = useTasks({
-    categories: ['study'],
+    categories: [category],
     cycle,
     from: range.from,
     to: range.to,
@@ -55,7 +62,7 @@ function CycleSection({
     if (!title) return
     await createTask.mutateAsync({
       title,
-      category: 'study',
+      category,
       cycle,
       focusDate: shiftedAnchor,
     })
@@ -176,13 +183,30 @@ function shiftCycleAnchor(anchor: string, cycle: TaskCycle, offset: number): str
 }
 
 export function CycleTaskCard({ date, readOnly }: CycleTaskCardProps) {
+  const [category, setCategory] = useState<TaskCategory>('study')
+
   return (
     <section className="panel cycle-card">
+      <div className="cycle-switch" role="tablist" aria-label="任务分类">
+        {CATEGORIES.map((group) => (
+          <button
+            key={group.value}
+            type="button"
+            role="tab"
+            aria-selected={category === group.value}
+            className={`cycle-switch-btn${category === group.value ? ' active' : ''}`}
+            onClick={() => setCategory(group.value)}
+          >
+            {group.label}
+          </button>
+        ))}
+      </div>
       <div className="cycle-grid">
         {CYCLES.map((item) => (
           <CycleSection
             key={item.value}
             cycle={item.value}
+            category={category}
             anchor={date}
             readOnly={readOnly}
           />

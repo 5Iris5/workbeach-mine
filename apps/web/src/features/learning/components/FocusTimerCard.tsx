@@ -122,7 +122,7 @@ export function FocusTimerCard({ date, readOnly }: FocusTimerCardProps) {
   return (
     <section className="panel timer-card">
       <header className="panel-head">
-        <h2 className="panel-title">今日学习时间</h2>
+        <h2 className="panel-title">今日专注时间</h2>
         {readOnly && <span className="readonly-tag">只读</span>}
       </header>
 
@@ -162,7 +162,7 @@ export function FocusTimerCard({ date, readOnly }: FocusTimerCardProps) {
 
         <div className="timer-setup">
           <div className="field-label">
-            学习标签
+            标签
             <div className="topic-picker">
               {topics.map((topic) => (
                 <button
