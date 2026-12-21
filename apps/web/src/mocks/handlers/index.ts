@@ -18,6 +18,7 @@ import {
   type MoodEntry,
   type Note,
   type Schedule,
+  type ScheduleCategory,
   type Task,
   type UserSettings,
 } from '@workbeach/shared'
@@ -63,6 +64,7 @@ import {
   streakDays,
   weekStartKey,
 } from '../../lib/date'
+import { chatHandlers } from './chat'
 
 function param(request: Request, key: string): string | undefined {
   return new URL(request.url).searchParams.get(key) ?? undefined
@@ -359,7 +361,13 @@ export const handlers = [
   }),
 
   http.patch(`${API_ENDPOINTS.schedules}/:id`, async ({ request, params }) => {
-    const payload = (await request.json()) as { done?: boolean }
+    const payload = (await request.json()) as {
+      done?: boolean
+      date?: string
+      startTime?: string | null
+      endTime?: string | null
+      category?: ScheduleCategory | null
+    }
     const items = listSchedules()
     const index = items.findIndex((item) => item.id === params.id)
     if (index < 0) {
@@ -368,6 +376,10 @@ export const handlers = [
     const updated: Schedule = {
       ...items[index],
       done: payload.done ?? items[index].done,
+      date: payload.date ?? items[index].date,
+      startTime: payload.startTime === null ? undefined : payload.startTime ?? items[index].startTime,
+      endTime: payload.endTime === null ? undefined : payload.endTime ?? items[index].endTime,
+      category: payload.category === null ? undefined : payload.category ?? items[index].category,
       updatedAt: nowIso(),
     }
     items[index] = updated
@@ -1026,4 +1038,6 @@ export const handlers = [
     deleteAnniversary(id)
     return new HttpResponse(null, { status: 204 })
   }),
+
+  ...chatHandlers,
 ]

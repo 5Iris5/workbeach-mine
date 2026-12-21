@@ -9,6 +9,10 @@ import {
   type AnnualGoal,
   type AnnualGoalBlock,
   type Anniversary,
+  type AutomationRun,
+  type AutomationTask,
+  type ChatMessage,
+  type ChatSession,
   type FocusGoal,
   type FocusSession,
   type FocusTopic,
@@ -19,6 +23,7 @@ import {
   type LifeCard,
   type MoodEntry,
   type Note,
+  type PendingAction,
   type Schedule,
   type Task,
   type UserSettings,
@@ -40,6 +45,11 @@ const KEYS = {
   lifeCards: 'workbeach.life-cards',
   annualGoals: 'workbeach.annual-goals',
   anniversaries: 'workbeach.anniversaries',
+  chatSessions: 'workbeach.chat-sessions',
+  chatMessages: 'workbeach.chat-messages',
+  pendingActions: 'workbeach.chat-pending-actions',
+  automationTasks: 'workbeach.automation-tasks',
+  automationRuns: 'workbeach.automation-runs',
 } as const
 
 const LIFE_CARDS_INIT_KEY = 'workbeach.life-cards-initialized'
@@ -760,4 +770,70 @@ export function saveAnniversaries(items: Anniversary[]): void {
 
 export function deleteAnniversary(id: string): void {
   saveAnniversaries(listAnniversaries().filter((item) => item.id !== id))
+}
+
+export function listChatSessions(): ChatSession[] {
+  return listForUser<ChatSession>(KEYS.chatSessions).sort((a, b) =>
+    b.updatedAt.localeCompare(a.updatedAt),
+  )
+}
+
+export function saveChatSessions(items: ChatSession[]): void {
+  const others = readJson<ChatSession[]>(KEYS.chatSessions, []).filter(
+    (item) => item.userId !== LOCAL_USER_ID,
+  )
+  writeJson(KEYS.chatSessions, [...others, ...items])
+}
+
+export function listChatMessages(sessionId?: string): ChatMessage[] {
+  const items = listForUser<ChatMessage>(KEYS.chatMessages).sort((a, b) =>
+    a.createdAt.localeCompare(b.createdAt),
+  )
+  return sessionId ? items.filter((item) => item.sessionId === sessionId) : items
+}
+
+export function saveChatMessages(items: ChatMessage[]): void {
+  const others = readJson<ChatMessage[]>(KEYS.chatMessages, []).filter(
+    (item) => item.userId !== LOCAL_USER_ID,
+  )
+  writeJson(KEYS.chatMessages, [...others, ...items])
+}
+
+export function listPendingActions(): PendingAction[] {
+  return listForUser<PendingAction>(KEYS.pendingActions).sort((a, b) =>
+    b.createdAt.localeCompare(a.createdAt),
+  )
+}
+
+export function savePendingActions(items: PendingAction[]): void {
+  const others = readJson<PendingAction[]>(KEYS.pendingActions, []).filter(
+    (item) => item.userId !== LOCAL_USER_ID,
+  )
+  writeJson(KEYS.pendingActions, [...others, ...items])
+}
+
+export function listAutomationTasks(): AutomationTask[] {
+  return listForUser<AutomationTask>(KEYS.automationTasks).sort((a, b) =>
+    b.createdAt.localeCompare(a.createdAt),
+  )
+}
+
+export function saveAutomationTasks(items: AutomationTask[]): void {
+  const others = readJson<AutomationTask[]>(KEYS.automationTasks, []).filter(
+    (item) => item.userId !== LOCAL_USER_ID,
+  )
+  writeJson(KEYS.automationTasks, [...others, ...items])
+}
+
+export function listAutomationRuns(): AutomationRun[] {
+  return listForUser<AutomationRun>(KEYS.automationRuns).sort((a, b) =>
+    b.startedAt.localeCompare(a.startedAt),
+  )
+}
+
+export function saveAutomationRuns(items: AutomationRun[]): void {
+  const others = readJson<AutomationRun[]>(KEYS.automationRuns, []).filter(
+    (item) => item.userId !== LOCAL_USER_ID,
+  )
+  writeJson(KEYS.automationRuns, [...others, ...items])
 }

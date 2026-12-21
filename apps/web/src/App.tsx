@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/layout/AppShell'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import { TodayPage } from './features/today/TodayPage'
+import { ChatPage } from './features/chat/ChatPage'
 import { LearningPage } from './features/learning/LearningPage'
 import { HealthPage } from './features/health/HealthPage'
 import { LifePage } from './features/life/LifePage'
@@ -16,6 +17,7 @@ export default function App() {
   const routes = [...navGroups.flatMap((group) => group.items), settingsItem].filter(
     (item) =>
       item.path !== '/today' &&
+      item.path !== '/chat' &&
       item.path !== '/learning' &&
       item.path !== '/health' &&
       item.path !== '/life' &&
@@ -28,6 +30,7 @@ export default function App() {
       <Route element={<AppShell />}>
         <Route path="/" element={<Navigate to="/today" replace />} />
         <Route path="/today" element={<TodayPage />} />
+        <Route path="/chat" element={<ChatPage />} />
         <Route path="/learning" element={<LearningPage />} />
         <Route path="/health" element={<HealthPage />} />
         <Route path="/life" element={<LifePage />} />
