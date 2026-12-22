@@ -171,3 +171,58 @@ class AppMeta(Base):
     user_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     key: Mapped[str] = mapped_column(String(64), primary_key=True)
     value: Mapped[str] = mapped_column(String(64), nullable=False)
+
+
+class ChatSession(EntityMixin, Base):
+    __tablename__ = "chat_sessions"
+
+    title: Mapped[str] = mapped_column(String(100), nullable=False, default="新对话")
+
+
+class ChatMessage(EntityMixin, Base):
+    __tablename__ = "chat_messages"
+
+    session_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
+    role: Mapped[str] = mapped_column(String(16), nullable=False)
+    content: Mapped[str] = mapped_column(String, nullable=False)
+    risk_level: Mapped[str | None] = mapped_column(String(4), nullable=True)
+    actions: Mapped[list[dict] | None] = mapped_column(JSON, nullable=True)
+    clarification: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    daily_summary: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    push_preview: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    pending_action_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+
+
+class PendingAction(EntityMixin, Base):
+    __tablename__ = "pending_actions"
+
+    action_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending")
+    command: Mapped[dict] = mapped_column(JSON, nullable=False)
+    preview: Mapped[str] = mapped_column(String(500), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class AutomationTask(EntityMixin, Base):
+    __tablename__ = "automation_tasks"
+
+    name: Mapped[str] = mapped_column(String(300), nullable=False)
+    schedule: Mapped[str] = mapped_column(String(100), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="active")
+    trigger: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    handler: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    config: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    last_run_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    next_run_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
+
+
+class AutomationRun(EntityMixin, Base):
+    __tablename__ = "automation_runs"
+
+    task_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="done")
+    started_at: Mapped[str] = mapped_column(String(64), nullable=False)
+    finished_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    summary: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    error: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    artifacts: Mapped[list[dict] | None] = mapped_column(JSON, nullable=True)

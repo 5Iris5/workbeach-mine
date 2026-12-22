@@ -8,12 +8,15 @@ from app.config import get_settings
 from app.db import SessionLocal
 from app.defaults import ensure_defaults
 from app.routers import (
+    automation,
     calendar,
+    chat,
     focus_sessions,
     health,
     life,
     moods,
     notes,
+    review,
     schedules,
     settings,
     tasks,
@@ -48,6 +51,9 @@ app.include_router(health.router)
 app.include_router(focus_sessions.router)
 app.include_router(calendar.router)
 app.include_router(life.router)
+app.include_router(review.router)
+app.include_router(automation.router)
+app.include_router(chat.router)
 
 
 @app.get("/api/health")

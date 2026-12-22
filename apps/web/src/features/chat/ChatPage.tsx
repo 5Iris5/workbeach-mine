@@ -155,7 +155,7 @@ export function ChatPage() {
               <Send size={15} strokeWidth={2} /> 发送
             </button>
           </form>
-          <p className="chat-composer-hint">Enter 发送 · Shift + Enter 换行 · 阶段 1 为规则式伪 AI，数据真实写入本地</p>
+          <p className="chat-composer-hint">Enter 发送 · Shift + Enter 换行 · 阶段 1 为规则式应答，数据直接写入数据库</p>
         </section>
 
         <aside className="chat-rail">

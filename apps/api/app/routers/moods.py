@@ -1,6 +1,6 @@
 import re
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -51,3 +51,43 @@ async def put_mood(
     await session.commit()
     await session.refresh(entry)
     return entry
+
+
+@router.patch("/{date}", response_model=MoodEntryOut)
+async def patch_mood(
+    date: str,
+    payload: MoodPut,
+    user_id: str = Depends(get_user_id),
+    session: AsyncSession = Depends(get_ready_session),
+):
+    """聊天撤销「覆盖当天心情」时恢复原值。"""
+    if not DATE_PATTERN.match(date):
+        raise HTTPException(status_code=400, detail="date 必须为 YYYY-MM-DD")
+    entry = await session.scalar(
+        select(MoodEntry).where(MoodEntry.user_id == user_id, MoodEntry.date == date)
+    )
+    if entry is None:
+        raise HTTPException(status_code=404, detail="not found")
+    entry.mood = payload.mood
+    entry.updated_at = utc_now()
+    await session.commit()
+    await session.refresh(entry)
+    return entry
+
+
+@router.delete("/{date}", status_code=204)
+async def delete_mood(
+    date: str,
+    user_id: str = Depends(get_user_id),
+    session: AsyncSession = Depends(get_ready_session),
+):
+    """聊天撤销「首次记录心情」：删除当天记录；不存在也幂等返回 204。"""
+    if not DATE_PATTERN.match(date):
+        raise HTTPException(status_code=400, detail="date 必须为 YYYY-MM-DD")
+    entry = await session.scalar(
+        select(MoodEntry).where(MoodEntry.user_id == user_id, MoodEntry.date == date)
+    )
+    if entry is not None:
+        await session.delete(entry)
+        await session.commit()
+    return Response(status_code=204)

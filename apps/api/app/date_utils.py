@@ -38,6 +38,28 @@ def today_key() -> str:
     return local_now().date().isoformat()
 
 
+def shift_date(date_key: str, days: int) -> str:
+    """YYYY-MM-DD 前后偏移若干自然日，与前端 lib/date.ts:shiftDate 一致。"""
+    return (parse_day_key(date_key) + timedelta(days=days)).isoformat()
+
+
+def parse_aware(value: str, naive_tz: ZoneInfo = LOCAL_TZ) -> datetime | None:
+    """解析 ISO 时间串；无时区的按本地时区处理，与 JS new Date() 行为一致。"""
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except (ValueError, AttributeError):
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=naive_tz)
+    return parsed
+
+
+def format_time(value: datetime) -> str:
+    """把 aware datetime 转为 Asia/Shanghai 的 HH:mm，与前端 lib/date.ts:formatTime 一致。"""
+    local = value.astimezone(LOCAL_TZ) if value.tzinfo else value
+    return f"{local.hour:02d}:{local.minute:02d}"
+
+
 def period_range(anchor: str, period: str) -> tuple[str, str]:
     base = parse_day_key(anchor)
     if period == "day":

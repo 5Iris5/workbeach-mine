@@ -300,3 +300,160 @@ class LifeCardPatch(SchemaBase):
     image_url: str | None = None
     tags: list[str] | None = None
     content: str | None = None
+
+
+class DailySummarySleep(SchemaBase):
+    mode: Literal["duration", "partial", "none"]
+    hours: float | None = None
+    text: str
+
+
+class DailySummaryOut(SchemaBase):
+    date: str
+    mood: Literal["worried", "frown", "meh", "laugh"] | None = None
+    sleep: DailySummarySleep
+    tasks_done: int
+    tasks_total: int
+    schedule_count: int
+    health_done: int
+    health_total: int
+    focus_minutes: int
+    note_count: int
+    holiday_name: str | None = None
+    anniversary_titles: list[str]
+
+
+class AutomationTriggerSchema(SchemaBase):
+    type: Literal["cron", "once", "manual"]
+    cron: str | None = None
+    run_at: str | None = None
+
+
+class AutomationTaskCreate(SchemaBase):
+    name: str = Field(min_length=1, max_length=300)
+    schedule: str = Field(min_length=1, max_length=100)
+    status: Literal["active", "paused"] | None = None
+    trigger: AutomationTriggerSchema | None = None
+    handler: Literal["command", "workflow", "fetch_and_store"] | None = None
+    config: dict | None = None
+
+
+class AutomationTaskOut(EntitySchema):
+    name: str
+    schedule: str
+    status: Literal["active", "paused"]
+    trigger: AutomationTriggerSchema | None = None
+    handler: Literal["command", "workflow", "fetch_and_store"] | None = None
+    config: dict | None = None
+    last_run_at: str | None = None
+    next_run_at: str | None = None
+
+
+class AutomationRunOut(SchemaBase):
+    id: str
+    task_id: str
+    status: Literal["running", "done", "failed"]
+    started_at: str
+    finished_at: str | None = None
+    summary: str | None = None
+    error: str | None = None
+    artifacts: list[dict] | None = None
+    user_id: str
+
+
+class ChatSessionOut(EntitySchema):
+    title: str
+
+
+class ChatSessionCreate(SchemaBase):
+    title: str | None = None
+
+
+class ChatActionUndoOut(SchemaBase):
+    entity_type: str
+    entity_id: str
+    method: Literal["DELETE", "PATCH"]
+    path: str
+    body: dict | None = None
+
+
+class ChatActionOut(SchemaBase):
+    id: str
+    type: str
+    label: str
+    detail: str | None = None
+    entity_type: str | None = None
+    entity_id: str | None = None
+    target_path: str | None = None
+    undoable: bool | None = None
+    undo: ChatActionUndoOut | None = None
+
+
+class ChatClarificationOptionOut(SchemaBase):
+    id: str
+    label: str
+    value: str
+
+
+class ChatClarificationOut(SchemaBase):
+    reason: str
+    question: str
+    options: list[ChatClarificationOptionOut]
+    pending_action_id: str | None = None
+
+
+class CommandTriggerSchema(SchemaBase):
+    type: Literal["immediate", "once", "recurring"]
+    run_at: str | None = None
+    cron: str | None = None
+
+
+class CommandSchema(SchemaBase):
+    id: str
+    type: str
+    payload: dict
+    trigger: CommandTriggerSchema
+    user_id: str
+    status: Literal["pending", "running", "done", "failed", "canceled"]
+    idempotency_key: str
+    source: Literal["chat", "automation", "mcp"]
+    created_at: datetime
+    updated_at: datetime
+
+
+class PendingActionOut(SchemaBase):
+    id: str
+    action_hash: str
+    user_id: str
+    status: Literal["pending", "confirmed", "expired", "canceled"]
+    command: CommandSchema
+    preview: str
+    expires_at: datetime
+    created_at: datetime
+
+
+class ChatMessageOut(SchemaBase):
+    id: str
+    role: Literal["user", "assistant"]
+    content: str
+    created_at: datetime
+    user_id: str
+    session_id: str | None = None
+    risk_level: str | None = None
+    actions: list[ChatActionOut] | None = None
+    clarification: ChatClarificationOut | None = None
+    daily_summary: DailySummaryOut | None = None
+    push_preview: bool = False
+    pending_action_id: str | None = None
+
+
+class ChatSendRequest(SchemaBase):
+    session_id: str | None = None
+    content: str
+
+
+class ChatTurnResponse(SchemaBase):
+    session: ChatSessionOut
+    user_message: ChatMessageOut
+    assistant_message: ChatMessageOut
+    pending_action: PendingActionOut | None = None

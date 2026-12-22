@@ -83,13 +83,28 @@ describe('渐进式后端切换白名单', () => {
     }
   })
 
-  it('尚未接入的模块继续由 MSW 拦截', () => {
-    const pendingPaths = [
+  it('聊天模块端点全部打到 FastAPI（含撤销与日报、自动化）', () => {
+    const chatPaths = [
       '/api/chat',
       '/api/chat/sessions',
-      '/api/knowledge',
-      '/api/review/daily',
+      '/api/chat/messages?sessionId=abc',
+      '/api/chat/pending-actions/123',
+      '/api/review/daily?date=2026-12-22',
       '/api/automation',
+      '/api/automation/123',
+      '/api/automation-runs',
+    ]
+    for (const path of chatPaths) {
+      expect(isRealBackendPath(path), path).toBe(true)
+    }
+  })
+
+  it('尚未接入的模块继续由 MSW 拦截', () => {
+    const pendingPaths = [
+      '/api/knowledge',
+      '/api/memory',
+      '/api/projects',
+      '/api/learning',
     ]
     for (const path of pendingPaths) {
       expect(isRealBackendPath(path), path).toBe(false)

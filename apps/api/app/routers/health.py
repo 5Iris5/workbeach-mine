@@ -118,6 +118,24 @@ async def save_check_in(
     return record
 
 
+@router.delete("/habit-check-ins/{check_in_id}", status_code=204)
+async def delete_check_in(
+    check_in_id: str,
+    user_id: str = Depends(get_user_id),
+    session: AsyncSession = Depends(get_ready_session),
+):
+    """聊天撤销打卡：删除打卡记录；不存在也幂等返回 204。"""
+    record = await session.scalar(
+        select(HabitCheckIn).where(
+            HabitCheckIn.id == check_in_id, HabitCheckIn.user_id == user_id
+        )
+    )
+    if record is not None:
+        await session.delete(record)
+        await session.commit()
+    return Response(status_code=204)
+
+
 @router.get("/health-goals", response_model=HealthGoalOut | None)
 async def get_health_goal(
     user_id: str = Depends(get_user_id),

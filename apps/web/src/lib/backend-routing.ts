@@ -20,6 +20,10 @@ export const REAL_BACKEND_PREFIXES = [
   `${API_PREFIX}/annual-goals`,
   `${API_PREFIX}/anniversaries`,
   `${API_PREFIX}/life-cards`,
+  `${API_PREFIX}/chat`,
+  `${API_PREFIX}/review`,
+  `${API_PREFIX}/automation`,
+  `${API_PREFIX}/automation-runs`,
 ] as const
 
 export function isRealBackendPath(path: string): boolean {
