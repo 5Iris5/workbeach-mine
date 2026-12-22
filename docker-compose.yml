@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: workbeach-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: workbeach
+      POSTGRES_USER: workbeach
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-workbeach_dev}
+      TZ: Asia/Shanghai
+    ports:
+      - "5432:5432"
+    volumes:
+      - workbeach_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U workbeach -d workbeach"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  workbeach_pgdata:

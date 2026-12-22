@@ -1,0 +1,302 @@
+"""与 packages/shared 对齐的 camelCase 请求/响应模型。"""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Generic, Literal, TypeVar
+
+from pydantic import BaseModel, ConfigDict, Field
+from pydantic.alias_generators import to_camel
+
+T = TypeVar("T")
+
+
+class SchemaBase(BaseModel):
+    model_config = ConfigDict(
+        alias_generator=to_camel,
+        populate_by_name=True,
+        from_attributes=True,
+    )
+
+
+class EntitySchema(SchemaBase):
+    id: str
+    created_at: datetime
+    updated_at: datetime
+    user_id: str
+
+
+class TaskOut(EntitySchema):
+    title: str
+    status: Literal["todo", "done"]
+    category: Literal["study", "work"]
+    cycle: Literal["day", "week", "month"]
+    focus_date: str | None = None
+
+
+class TaskCreate(SchemaBase):
+    title: str = Field(min_length=1, max_length=500)
+    category: Literal["study", "work"] = "study"
+    focus_date: str | None = None
+    cycle: Literal["day", "week", "month"] = "day"
+
+
+class TaskPatch(SchemaBase):
+    status: Literal["todo", "done"] | None = None
+    cycle: Literal["day", "week", "month"] | None = None
+    focus_date: str | None = None
+    title: str | None = None
+    category: Literal["study", "work"] | None = None
+
+
+class ScheduleOut(EntitySchema):
+    title: str
+    date: str
+    start_time: str | None = None
+    end_time: str | None = None
+    all_day: bool | None = None
+    category: Literal["study", "work", "health", "life"] | None = None
+    done: bool
+
+
+class ScheduleCreate(SchemaBase):
+    title: str = Field(min_length=1, max_length=500)
+    date: str
+    start_time: str | None = None
+    end_time: str | None = None
+    all_day: bool | None = None
+    category: Literal["study", "work", "health", "life"] | None = None
+
+
+class SchedulePatch(SchemaBase):
+    done: bool | None = None
+    date: str | None = None
+    start_time: str | None = None
+    end_time: str | None = None
+    category: Literal["study", "work", "health", "life"] | None = None
+    title: str | None = None
+
+
+class NoteOut(EntitySchema):
+    title: str | None = None
+    content: str
+    image_url: str | None = None
+    tags: list[str] | None = None
+    pinned: bool
+
+
+class NoteInput(SchemaBase):
+    title: str | None = None
+    content: str | None = None
+    image_url: str | None = None
+    tags: list[str] | None = None
+    pinned: bool | None = None
+
+
+class MoodEntryOut(EntitySchema):
+    date: str
+    mood: Literal["worried", "frown", "meh", "laugh"]
+
+
+class MoodPut(SchemaBase):
+    mood: Literal["worried", "frown", "meh", "laugh"]
+
+
+class SettingsOut(EntitySchema):
+    off_work_time: str
+
+
+class SettingsPatch(SchemaBase):
+    off_work_time: str = Field(pattern=r"^\d{2}:\d{2}$")
+
+
+class HabitOut(EntitySchema):
+    name: str
+    icon: str | None = None
+    sort_order: int | None = None
+    domain: Literal["daily", "health"] | None = None
+
+
+class HabitCreate(SchemaBase):
+    name: str = Field(min_length=1, max_length=200)
+    icon: str | None = None
+
+
+class HabitCheckInOut(EntitySchema):
+    habit_id: str
+    date: str
+    done: bool
+    checked_in_at: str | None = None
+    water_ml: int | None = None
+    selected_items: list[str] | None = None
+    weight_kg: float | None = None
+    reason: str | None = None
+
+
+class HabitCheckInCreate(SchemaBase):
+    habit_id: str
+    date: str
+    done: bool
+    checked_in_at: str | None = None
+    water_ml: float | None = None
+    selected_items: list[str] | None = None
+    weight_kg: float | None = None
+    reason: str | None = None
+
+
+class HealthGoalOut(EntitySchema):
+    sleep_time: str
+    sleep_time_updated_week: str | None = None
+    wake_time: str
+    water_target_ml: int
+    start_weight_kg: float | None = None
+    target_weight_kg: float | None = None
+    exercise_weight_kg: float | None = None
+
+
+class HealthGoalPatch(SchemaBase):
+    sleep_time: str | None = None
+    wake_time: str | None = None
+    water_target_ml: float | None = None
+    start_weight_kg: float | None = None
+    target_weight_kg: float | None = None
+    exercise_weight_kg: float | None = None
+
+
+class FocusTopicOut(EntitySchema):
+    name: str
+    color: str | None = None
+    sort_order: int
+    built_in: bool
+
+
+class FocusGoalOut(EntitySchema):
+    date: str
+    target_minutes: int
+
+
+class FocusGoalUpsert(SchemaBase):
+    target_minutes: float
+
+
+class FocusSessionCreate(SchemaBase):
+    topic_id: str
+    duration_minutes: int = Field(ge=1)
+    duration_mode: Literal["default", "custom"] = "default"
+    started_at: str
+    ended_at: str
+    task_id: str | None = None
+    status: Literal["completed", "abandoned"] = "completed"
+
+
+class FocusSessionOut(EntitySchema):
+    minutes: int
+    elapsed_minutes: int
+    date: str
+    topic_id: str
+    topic_name: str
+    duration_minutes: int
+    duration_mode: Literal["default", "custom"]
+    status: Literal["completed", "abandoned"]
+    started_at: str
+    ended_at: str
+    task_id: str | None = None
+
+
+class FocusTopicStat(SchemaBase):
+    topic_id: str
+    topic_name: str
+    minutes: int
+    count: int
+
+
+class FocusCheckInSlots(SchemaBase):
+    morning: bool
+    afternoon: bool
+    evening: bool
+
+
+class FocusSummary(SchemaBase):
+    date: str
+    period: Literal["day", "week", "month"]
+    from_: str = Field(alias="from")
+    to: str
+    total_minutes: int
+    session_count: int
+    abandoned_count: int
+    by_topic: list[FocusTopicStat]
+    streak_days: int
+    check_in_slots: FocusCheckInSlots
+
+
+class PaginatedResponse(SchemaBase, Generic[T]):
+    items: list[T]
+    total: int
+    page: int
+    page_size: int
+
+
+class AnnualGoalBlock(SchemaBase):
+    id: str
+    type: Literal["text", "check"]
+    text: str
+    checked: bool | None = None
+
+
+class AnnualGoalOut(EntitySchema):
+    year: int
+    blocks: list[AnnualGoalBlock]
+
+
+class AnnualGoalCreate(SchemaBase):
+    year: int | None = None
+    blocks: list[AnnualGoalBlock] = Field(default_factory=list)
+
+
+class AnnualGoalPatch(SchemaBase):
+    blocks: list[AnnualGoalBlock]
+
+
+class AnniversaryOut(EntitySchema):
+    title: str
+    date: str
+    repeat_yearly: bool
+    note: str | None = None
+
+
+class AnniversaryCreate(SchemaBase):
+    title: str = Field(min_length=1, max_length=200)
+    date: str = Field(min_length=10, max_length=10)
+    repeat_yearly: bool = False
+    note: str | None = None
+
+
+class AnniversaryPatch(SchemaBase):
+    title: str | None = None
+    date: str | None = None
+    repeat_yearly: bool | None = None
+    note: str | None = None
+
+
+class LifeCardOut(EntitySchema):
+    title: str
+    date: str
+    image_url: str | None = None
+    tags: list[str]
+    content: str
+
+
+class LifeCardCreate(SchemaBase):
+    title: str = Field(min_length=1, max_length=300)
+    date: str | None = None
+    image_url: str | None = None
+    tags: list[str] = Field(default_factory=list)
+    content: str = ""
+
+
+class LifeCardPatch(SchemaBase):
+    title: str | None = None
+    date: str | None = None
+    image_url: str | None = None
+    tags: list[str] | None = None
+    content: str | None = None

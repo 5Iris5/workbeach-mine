@@ -6,3 +6,7 @@ dist
 *.log
 .DS_Store
 coverage
+__pycache__
+*.py[cod]
+.pytest_cache
+apps/api/.venv

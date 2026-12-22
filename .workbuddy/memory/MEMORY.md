@@ -3,10 +3,18 @@
 ## 定位与架构（不要擅自改选型）
 - 个人工作台（自己 + 少数朋友，各自独立账号、数据按 userId 严格隔离，不开放注册、不做复杂权限）；网页版 + 后期 PWA，数据云存储，前端先行。
 - 品牌：侧边栏徽标 `D`、名称 `ONE DAY`（顶栏面包屑同步）。
-- 单仓 monorepo（pnpm workspace + Turbo）：`apps/web` = React + TS + Vite + React Router + TanStack Query；`packages/shared` = 共享类型与 API 契约；`packages/config` = 共享 TS/ESLint。当前 `apps/api`、`apps/worker` 仅占位；规划后端 Python + FastAPI + PostgreSQL（Docker）+ 云服务器，PWA 最后加。
+- 单仓 monorepo（pnpm workspace + Turbo）：`apps/web` = React + TS + Vite + React Router + TanStack Query；`apps/api` = Python + FastAPI + SQLAlchemy(async) + PostgreSQL（Docker）+ Alembic（2026-12-22 起已落地，见下文）；`packages/shared` = 共享类型与 API 契约；`packages/config` = 共享 TS/ESLint。`apps/worker` 仅占位；后期迁云服务器，PWA 最后加。
 - mock 层 = MSW + localStorage；组件不直接 fetch/操作 localStorage，统一走 api-client 与 hooks。`public/mockServiceWorker.js` 必须存在（缺失则 mock 全失效）。
 - 所有实体保留 `userId`（当前固定 `'local-user'`）；将来由服务端凭证推导，绝不信任客户端传来的 userId。
 - 字段与接口策略：Today 与各源页面共用同一套实体与 CRUD 接口（字段超集、按需取子集），支持 `date/from/to/limit/cursor/fields/categories` 筛选分页投影；只在新业务对象或只读聚合统计时新增端点。
+
+## 后端与数据库接入（2026-12-22 开工，渐进式按端点切换）
+- 环境：`docker-compose.yml` 起 `workbeach-postgres`（postgres:16-alpine，5432，库/用户 `workbeach`，默认密码 `workbeach_dev`）；`apps/api/.venv` 装 FastAPI/SQLAlchemy[asyncio]/asyncpg/aiosqlite/alembic/pydantic-settings/greenlet/tzdata/pytest/httpx；后端 `uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload`，Alembic 迁移在 `apps/api/migrations`。
+- `userId` 由 `app/deps.py:get_user_id` 服务端推导（dev 期固定 `local-user`），payload 里的 `userId` 一律忽略；`get_ready_session` 在读取口调 `app/defaults.py:ensure_defaults` 幂源自愈 8 项健康习惯、默认设置/健康目标与固定「其他」主题，不注入示例业务数据。
+- 渐进切换开关：`apps/web/src/lib/backend-routing.ts` 的 `REAL_BACKEND_PREFIXES` 白名单；`mocks/browser.ts` 过滤掉这些前缀对应的 MSW handler，其余请求继续 MSW；Vite `/api` 代理到 `http://127.0.0.1:8000`（`VITE_API_PROXY_TARGET` 可覆盖）；`VITE_USE_MOCK=false` 整体关闭 MSW。
+- 已接入：**今日 `/today`**、**专注 `/learning`**、**健康 `/health`**、**日历 `/calendar`**（含 `/calendar/goals`）、**生活 `/life`**（含编辑/阅读页）、**灵感 `/inspiration`**（含今日 Quick Note / 浮动便签共用写入）全量端点（tasks / schedules / notes / moods / settings / habits / habit-check-ins / health-goals / focus-sessions + summary / focus-goals / focus-topics CRUD / annual-goals CRUD / anniversaries CRUD / life-cards CRUD）。健康页 PATCH `/api/health-goals` 支持显式 null 清空体重三字段，早睡周锁仅在实际改 `sleepTime` 时 409；小数 `waterMl`/`waterTargetMl` 容忍并 round 落库。年度清单同年份 POST 覆盖内容返回 200（新建 201），纪念日 PATCH 空白 title/date 保留原值、note null 清空。生活 4 篇初始示例由 `app_meta.life_cards_initialized` 一次性注入、删空不复活；`imageUrl` 支持压缩后 data URL。灵感 `/api/notes` 与 MSW 口径一致，初始真空态不注入示例 Note，按 pinned+createdAt 倒序，空内容 400、空白正文 PATCH 保留原值、null 清空标题/图片、tags trim 去重、pinned 置顶、q/tag/date/from/to/limit 筛选；聊天阶段 1 `engine.ts` 的 `create_note` 仍直写 mock localStorage，待阶段 2 整体接入后端时统一收敛。其余模块独有端点（chat、knowledge、automation、review/daily）仍走 MSW，每接完一个模块往白名单加前缀。
+- 契约：schemas 用 camelCase alias 与 `packages/shared` 对齐；日期口径与前端 `lib/date.ts` 一致（Asia/Shanghai 本地日界，时间戳 UTC ISO）；数据库 16 张表，Alembic 迁移 `96e17629df77_initial_tables.py` + `d69de2633392_calendar_tables.py` + `0c955010b09b_life_cards_and_app_meta.py`；后端 pytest 11 项、前端 `backend-routing.test.ts` 8 项。
+- 运维：`uvicorn --reload` 在本机 Git Bash 下不检测文件变更，改后端代码后需手动重启 `127.0.0.1:8000`。
 
 ## 协作规则
 1. 未明确说「可以开始写代码」前只回答、不动手；新功能开始前同样先确认。

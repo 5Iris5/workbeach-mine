@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClient } from '../lib/query-client'
+import { shouldUseMock } from '../lib/backend-routing'
 import { TimerProvider } from '../features/focus/timer/TimerProvider'
 
 interface ProvidersProps {
@@ -8,10 +9,10 @@ interface ProvidersProps {
 }
 
 export function Providers({ children }: ProvidersProps) {
-  const [ready, setReady] = useState(!import.meta.env.DEV)
+  const [ready, setReady] = useState(!import.meta.env.DEV || !shouldUseMock())
 
   useEffect(() => {
-    if (!import.meta.env.DEV) return
+    if (!import.meta.env.DEV || !shouldUseMock()) return
 
     import('../mocks/browser')
       .then(({ worker }) =>
