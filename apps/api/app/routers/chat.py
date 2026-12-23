@@ -1,3 +1,4 @@
+import logging
 import re
 from datetime import timedelta
 
@@ -5,8 +6,10 @@ from fastapi import Depends, HTTPException, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.chat_engine import run_chat_turn
+from app.chat_engine import ChatEngine, run_chat_turn
+from app.config import get_settings
 from app.date_utils import new_id, utc_now
+from app.llm import run_llm_chat_turn
 from app.deps import CleanRouter, get_ready_session, get_user_id
 from app.models import ChatMessage, ChatSession, PendingAction
 from app.schemas import (
@@ -15,9 +18,12 @@ from app.schemas import (
     ChatSessionCreate,
     ChatSessionOut,
     ChatTurnResponse,
+    PendingConfirmRequest,
+    PendingConfirmResponse,
 )
 
 router = CleanRouter(prefix="/api/chat", tags=["chat"])
+logger = logging.getLogger("one-day-chat")
 
 
 async def _ensure_session(
@@ -102,6 +108,7 @@ async def list_messages(
 @router.post("", response_model=ChatTurnResponse, status_code=201)
 async def send_message(
     payload: ChatSendRequest,
+    response: Response,
     user_id: str = Depends(get_user_id),
     session: AsyncSession = Depends(get_ready_session),
 ):
@@ -124,7 +131,19 @@ async def send_message(
     session.add(user_message)
     await session.flush()
 
-    reply = await run_chat_turn(session, user_id, chat_session.id, content)
+    settings = get_settings()
+    engine_used = "rules"
+    if settings.llm_ready:
+        try:
+            reply = await run_llm_chat_turn(session, user_id, chat_session.id, content, settings)
+            engine_used = "llm"
+        except Exception as exc:  # noqa: BLE001 - 模型不可用时降级到规则引擎并留痕
+            logger.warning("LLM 调用失败，降级到规则引擎：%s", exc)
+            reply = await run_chat_turn(session, user_id, chat_session.id, content)
+            engine_used = "rules-fallback"
+    else:
+        reply = await run_chat_turn(session, user_id, chat_session.id, content)
+    response.headers["X-Chat-Engine"] = engine_used
     pending_action: PendingAction | None = reply.get("pendingAction")
     assistant_created = now + timedelta(milliseconds=1)
     assistant_message = ChatMessage(
@@ -179,3 +198,25 @@ async def cancel_pending_action(
         pending.updated_at = utc_now()
         await session.commit()
     return Response(status_code=204)
+
+
+@router.post("/pending-actions/{action_id}/confirm", response_model=PendingConfirmResponse)
+async def confirm_pending_action(
+    action_id: str,
+    payload: PendingConfirmRequest,
+    user_id: str = Depends(get_user_id),
+    session: AsyncSession = Depends(get_ready_session),
+):
+    """供 MCP / CowAgent 显式确认 L2 待确认动作；必须 confirm=true 且 hash/有效期匹配。"""
+    if not payload.confirm:
+        raise HTTPException(status_code=400, detail="需要显式 confirm=true 才能执行待确认动作")
+    pending = await session.scalar(
+        select(PendingAction).where(
+            PendingAction.id == action_id, PendingAction.user_id == user_id
+        )
+    )
+    if pending is None:
+        raise HTTPException(status_code=404, detail="待确认动作不存在")
+    reply = await ChatEngine(session, user_id).consume_pending(pending)
+    await session.commit()
+    return reply

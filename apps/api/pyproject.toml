@@ -14,10 +14,11 @@ dependencies = [
   "tzdata>=2024.1",
   "alembic>=1.14,<2",
   "pydantic-settings>=2.6,<3",
+  "httpx>=0.28,<1",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.3,<9", "httpx>=0.28,<1"]
+dev = ["pytest>=8.3,<9"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -380,7 +380,7 @@ def test_life_cards_defaults_filtering_and_crud():
 
             created = await client.post("/api/life-cards", json={
                 "title": "  联调生活卡片  ",
-                "date": "2026-12-20",
+                "date": "2026-12-11",
                 "imageUrl": "/life-cover-1.svg",
                 "tags": [" 旅行 ", "旅行", "记录"],
                 "content": "<p>真库正文关键词</p>",
@@ -397,10 +397,10 @@ def test_life_cards_defaults_filtering_and_crud():
             assert detail.json()["content"] == "<p>真库正文关键词</p>"
             assert (await client.get("/api/life-cards/missing")).status_code == 404
 
-            assert [item["id"] for item in (await client.get("/api/life-cards?date=2026-12-20")).json()] == [card["id"]]
+            assert [item["id"] for item in (await client.get("/api/life-cards?date=2026-12-11")).json()] == [card["id"]]
             assert [item["id"] for item in (await client.get("/api/life-cards?tag=旅行")).json()] == [card["id"]]
             assert [item["id"] for item in (await client.get("/api/life-cards?q=正文关键词")).json()] == [card["id"]]
-            assert [item["id"] for item in (await client.get("/api/life-cards?from=2026-12-20&to=2026-12-20")).json()] == [card["id"]]
+            assert [item["id"] for item in (await client.get("/api/life-cards?from=2026-12-11&to=2026-12-11")).json()] == [card["id"]]
             assert len((await client.get("/api/life-cards?limit=2")).json()) == 2
 
             patched = await client.patch(f"/api/life-cards/{card['id']}", json={

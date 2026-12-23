@@ -457,3 +457,13 @@ class ChatTurnResponse(SchemaBase):
     user_message: ChatMessageOut
     assistant_message: ChatMessageOut
     pending_action: PendingActionOut | None = None
+
+
+class PendingConfirmRequest(SchemaBase):
+    confirm: bool = False
+
+
+class PendingConfirmResponse(SchemaBase):
+    content: str
+    risk_level: str | None = None
+    actions: list[ChatActionOut] | None = None

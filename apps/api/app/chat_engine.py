@@ -992,6 +992,25 @@ class ChatEngine:
                 return item
         return None
 
+    @staticmethod
+    def is_pending_expired(pending: PendingAction) -> bool:
+        expires_at = pending.expires_at
+        if expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        return expires_at <= utc_now()
+
+    async def consume_pending(self, pending: PendingAction) -> dict:
+        """L2 确认闸门：校验状态、有效期与 actionHash 后执行，供聊天与 MCP 入口共用。"""
+        if pending.status != "pending" or self.is_pending_expired(pending):
+            return {"content": "确认信息已失效，请重新发起这次操作。", "riskLevel": "L2"}
+        if pending.action_hash != self._pending_action_hash(pending.command):
+            return {"content": "确认信息已失效，请重新发起这次操作。", "riskLevel": "L2"}
+        pending.status = "confirmed"
+        pending.updated_at = utc_now()
+        await self.session.flush()
+        action = await self.execute_command(pending.command)
+        return {"content": "已按确认执行：", "riskLevel": "L2", "actions": [action]}
+
     # ----- 回合主入口 -----
 
     async def run_chat_turn(self, session_id: str, content: str) -> dict:
@@ -1016,18 +1035,7 @@ class ChatEngine:
                         for option in last_clarification.get("options", [])
                     )
             if confirmed:
-                expected = self._pending_action_hash(pending.command)
-                if pending.action_hash != expected:
-                    return {"content": "确认信息已失效，请重新发起这次操作。"}
-                pending.status = "confirmed"
-                pending.updated_at = utc_now()
-                await self.session.flush()
-                action = await self.execute_command(pending.command)
-                return {
-                    "content": "已按确认执行：",
-                    "riskLevel": "L2",
-                    "actions": [action],
-                }
+                return await self.consume_pending(pending)
 
         # 1. 澄清/追问的承接（「按第一个」「学习」「某个候选值」）
         if last_clarification and last_clarification.get("options"):

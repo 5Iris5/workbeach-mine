@@ -30,12 +30,10 @@ pnpm --filter @workbeach/web dev --host 127.0.0.1 --port 5173
 
 前端在 `http://127.0.0.1:5173`，后端在 `http://127.0.0.1:8000`（`/docs` 可看接口文档）。
 
-## 渐进式 mock → 真后端切换
+## 后端接入
 
-- `apps/web/src/lib/backend-routing.ts` 的 `REAL_BACKEND_PREFIXES` 列出已接入后端的端点前缀：这些请求绕过 MSW，经 Vite `/api` 代理打到 FastAPI；其余端点继续由 MSW + localStorage 提供。
-- 已完成：**今日 `/today`**（tasks / schedules / notes / moods / settings / habits / habit-check-ins / health-goals / focus-sessions / focus-topics）。
-- 未完成：专注、日历、健康、生活、灵感、聊天等模块各自独有的端点仍走 mock；每接完一个模块，把对应端点前缀加入白名单即可。
-- `VITE_USE_MOCK=false` 可整体关闭 MSW（需所有端点均已完成后端实现）。
+- 所有页面端点均已接入真实 FastAPI + PostgreSQL，前端不再包含 MSW / localStorage mock 层；`/api` 请求经 Vite 代理直达 `127.0.0.1:8000`。
+- 已接入模块：今日 `/today`、专注 `/learning`、健康 `/health`、日历 `/calendar`（含 `/calendar/goals`）、生活 `/life`（含编辑/阅读页）、灵感 `/inspiration`、聊天 `/chat`（含真 AI 分支、MCP Server 与日报聚合 `/api/review/daily`、自动化 `/api/automation`）。
 - 服务端用户 `userId` 由 `apps/api/app/deps.py` 推导（开发期固定 `local-user`），不信任客户端传入的 `userId`。
 
 ## 校验
