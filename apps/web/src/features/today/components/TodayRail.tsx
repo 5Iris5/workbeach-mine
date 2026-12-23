@@ -22,7 +22,7 @@ const MOOD_OPTIONS: {
   label: string
 }[] = [
   { value: 'laugh', icon: 'laugh', label: '开心' },
-  { value: 'meh', icon: 'meh', label: '平静' },
+  { value: 'meh', icon: 'smile-plus', label: '平静' },
   { value: 'frown', icon: 'frown', label: '难过' },
   { value: 'worried', icon: 'worried', label: '焦虑' },
 ]

@@ -54,17 +54,17 @@
 .chat-main {
   display: flex;
   flex-direction: column;
-  min-height: 620px;
   overflow: hidden;
 }
 
 .chat-stream {
-  flex: 1;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 18px;
   padding: 24px 26px;
   overflow-y: auto;
+  min-height: 220px;
   max-height: 68vh;
 }
 

@@ -5,7 +5,6 @@ import { formatDate, shiftDate } from '../../lib/date'
 import { holidayDatesOfYear, listHolidayPeriods } from '../../lib/holidays'
 import { useFocusSummary } from '../focus/hooks/useFocusSessions'
 import { useHealthCheckIns, useHealthGoal } from '../health/hooks'
-import { evaluateTodayCards } from '../health/logic'
 import { useMood } from '../moods/hooks/useMoods'
 import { useSchedules } from '../schedules/hooks/useSchedules'
 import { useTasks } from '../tasks/hooks/useTasks'
@@ -88,12 +87,6 @@ export function CalendarPage() {
   }, [holidayDates, anniversaryDates])
 
   const dayCheckIns = dayCheckInsQuery.data ?? []
-  const healthGoal = healthGoalQuery.data
-  const healthDone = healthGoal
-    ? evaluateTodayCards(dayCheckIns, selectedDate, healthGoal).filter(
-        (card) => card.done,
-      ).length
-    : 0
   const dayTasks = dayTasksQuery.data ?? []
   const holidayName = holidayOnDate(
     listHolidayPeriods(selectedYear),
@@ -145,11 +138,10 @@ export function CalendarPage() {
               date: selectedDate,
               mood: moodQuery.data ?? null,
               sleep: summarizeSleep(dayCheckIns, selectedDate),
-              tasksDone: dayTasks.filter((task) => task.status === 'done').length,
-              tasksTotal: dayTasks.length,
-              scheduleCount: (daySchedulesQuery.data ?? []).length,
-              healthDone,
-              healthTotal: 8,
+              tasks: dayTasks,
+              schedules: daySchedulesQuery.data ?? [],
+              checkIns: dayCheckIns,
+              healthGoal: healthGoalQuery.data ?? null,
               focusMinutes: focusQuery.data?.totalMinutes ?? 0,
               holidayName,
               anniversaryTitles: anniversariesOnDate(anniversaries, selectedDate).map(

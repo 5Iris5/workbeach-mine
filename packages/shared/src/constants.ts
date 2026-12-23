@@ -31,6 +31,9 @@ export const HEALTH_HABIT_ID = {
   cooking: 'health-cooking',
 } as const
 
+/** 每日专注目标的展示默认值（分钟）：当天未显式设置时按此值显示与计算进度，不落库 */
+export const FOCUS_GOAL_DEFAULT_MINUTES = 120
+
 export const HEALTH_SLEEP_GOAL_DEFAULT = '23:30'
 export const HEALTH_WAKE_TIME_DEFAULT = '09:00'
 export const HEALTH_WATER_TARGET_DEFAULT = 1200

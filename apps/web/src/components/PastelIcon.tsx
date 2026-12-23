@@ -6,6 +6,7 @@ import frown from '../assets/icons/pastel/withicons-pastel--frown.svg?url'
 import heartPulse from '../assets/icons/pastel/withicons-pastel--heart-pulse.svg?url'
 import laugh from '../assets/icons/pastel/withicons-pastel--laugh.svg?url'
 import meh from '../assets/icons/pastel/withicons-pastel--meh.svg?url'
+import smilePlus from '../assets/icons/pastel/withicons-pastel--smile-plus.svg?url'
 import worried from '../assets/icons/pastel/withicons-pastel--worried.svg?url'
 
 export const PASTEL_ICON_NAMES = [
@@ -17,6 +18,7 @@ export const PASTEL_ICON_NAMES = [
   'hourglass',
   'laugh',
   'meh',
+  'smile-plus',
   'worried',
 ] as const
 
@@ -31,6 +33,7 @@ const SOURCES: Record<PastelIconName, string> = {
   hourglass,
   laugh,
   meh,
+  'smile-plus': smilePlus,
   worried,
 }
 

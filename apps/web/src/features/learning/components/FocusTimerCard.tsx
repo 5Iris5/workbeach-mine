@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { FocusDurationMode } from '@workbeach/shared'
+import { FOCUS_GOAL_DEFAULT_MINUTES, type FocusDurationMode } from '@workbeach/shared'
 import { Pencil } from 'lucide-react'
 import {
   useCreateFocusSession,
@@ -32,7 +32,7 @@ export function FocusTimerCard({ date, readOnly }: FocusTimerCardProps) {
   const [topicId, setTopicId] = useState<string>('')
   const [mode, setMode] = useState<FocusDurationMode>('default')
   const [customMinutes, setCustomMinutes] = useState(25)
-  const [goalDraft, setGoalDraft] = useState('')
+  const [goalDraft, setGoalDraft] = useState(String(FOCUS_GOAL_DEFAULT_MINUTES))
   const [editingGoal, setEditingGoal] = useState(false)
   const goalInputRef = useRef<HTMLInputElement>(null)
 
@@ -46,15 +46,16 @@ export function FocusTimerCard({ date, readOnly }: FocusTimerCardProps) {
 
   useEffect(() => {
     const value = goalQuery.data?.targetMinutes
-    setGoalDraft(value === undefined || value === null ? '0' : String(value))
+    setGoalDraft(value === undefined || value === null ? String(FOCUS_GOAL_DEFAULT_MINUTES) : String(value))
   }, [goalQuery.data])
 
+  /** 当天未显式设置目标时用展示默认值；显式设为 0 仍按 0 处理 */
+  const effectiveTarget = goalQuery.data?.targetMinutes ?? FOCUS_GOAL_DEFAULT_MINUTES
   const activeMinutes = state.status === 'idle' ? (mode === 'default' ? 25 : customMinutes) : state.durationMinutes
   const progress = useMemo(() => {
-    const target = goalQuery.data?.targetMinutes
-    if (!target || target <= 0) return null
-    return Math.min(100, Math.round(((summaryQuery.data?.totalMinutes ?? 0) / target) * 100))
-  }, [goalQuery.data, summaryQuery.data])
+    if (effectiveTarget <= 0) return null
+    return Math.min(100, Math.round(((summaryQuery.data?.totalMinutes ?? 0) / effectiveTarget) * 100))
+  }, [effectiveTarget, summaryQuery.data])
 
   // 倒计时归零：落库一条完成记录并重置计时器（只触发一次）
   useEffect(() => {
@@ -108,7 +109,7 @@ export function FocusTimerCard({ date, readOnly }: FocusTimerCardProps) {
   function handleGoalBlur() {
     setEditingGoal(false)
     const value = Number(goalDraft)
-    const current = goalQuery.data?.targetMinutes ?? 0
+    const current = effectiveTarget
     if (!Number.isFinite(value) || value < 0 || Math.round(value) === current) return
     saveGoal.mutate({ date, targetMinutes: Math.round(value) })
   }
@@ -227,7 +228,7 @@ export function FocusTimerCard({ date, readOnly }: FocusTimerCardProps) {
               onKeyDown={(event) => {
                 if (event.key === 'Enter') goalInputRef.current?.blur()
                 if (event.key === 'Escape') {
-                  setGoalDraft(String(goalQuery.data?.targetMinutes ?? 0))
+                  setGoalDraft(String(effectiveTarget))
                   setEditingGoal(false)
                 }
               }}
@@ -235,7 +236,7 @@ export function FocusTimerCard({ date, readOnly }: FocusTimerCardProps) {
             />
           ) : (
             <>
-              <span className="goal-value">{goalQuery.data?.targetMinutes ?? 0}</span>
+              <span className="goal-value">{effectiveTarget}</span>
               {!readOnly && (
                 <button
                   type="button"
@@ -256,10 +257,10 @@ export function FocusTimerCard({ date, readOnly }: FocusTimerCardProps) {
           />
         </div>
         <div className="goal-caption">
-          {goalQuery.data?.targetMinutes
-            ? `${summaryQuery.data?.totalMinutes ?? 0} / ${goalQuery.data.targetMinutes} 分钟 · ${progress ?? 0}%`
-            : goalQuery.isLoading
-              ? '读取目标中…'
+          {goalQuery.isLoading
+            ? '读取目标中…'
+            : effectiveTarget > 0
+              ? `${summaryQuery.data?.totalMinutes ?? 0} / ${effectiveTarget} 分钟 · ${progress ?? 0}%`
               : '这天未设目标'}
         </div>
       </div>

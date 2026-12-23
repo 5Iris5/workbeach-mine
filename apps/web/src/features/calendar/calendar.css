@@ -280,6 +280,12 @@
   font-size: 11px;
 }
 
+.cal-review-head-left {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
 .cal-review-lead {
   display: flex;
   flex-direction: column;
@@ -294,14 +300,15 @@
 }
 
 .cal-review-label {
-  color: var(--text-muted);
+  color: var(--text);
 }
 
 .cal-mood-value {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-weight: 600;
+  color: var(--text-muted);
+  font-weight: 400;
 }
 
 .cal-review-muted {
@@ -327,29 +334,136 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--text-muted);
+  color: var(--text);
   font-size: 12.5px;
 }
 
-.cal-review-links {
+.cal-review-value {
+  color: var(--text-muted);
+}
+
+.cal-review-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.cal-review-section-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cal-review-section-title span {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+.cal-review-group-label {
+  margin: 8px 0 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.cal-review-items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cal-review-item {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-top: 20px;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12.5px;
 }
 
-.cal-review-links a {
+.cal-review-mark {
+  flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  background: var(--surface);
+  color: #fff;
 }
 
-.cal-review-links a:hover {
-  opacity: 0.8;
+.cal-review-mark.is-done {
+  background: var(--accent);
+}
+
+.cal-review-item-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cal-review-item-detail {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.cal-review-chip {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 10.5px;
+}
+
+.cal-review-empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.cal-review-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 18px;
+  color: var(--text);
+  font-size: 12.5px;
+}
+
+.cal-review-foot p {
+  margin: 0;
+}
+
+.cal-review-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  border-bottom: 1px solid transparent;
+  background: none;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.cal-review-toggle:hover {
+  border-bottom-color: currentColor;
 }
 
 /* 右栏卡片 */

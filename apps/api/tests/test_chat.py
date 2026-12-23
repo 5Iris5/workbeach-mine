@@ -301,3 +301,69 @@ def test_chat_read_only_and_habit_and_note():
             assert unknown["assistantMessage"]["riskLevel"] == "L0"
 
     run_api_test(_run())
+
+
+def test_chat_complete_all_today_tasks_by_category():
+    async def _run():
+        from datetime import date, timedelta
+
+        from app.date_utils import today_key
+
+        today = today_key()
+        tomorrow = (date.fromisoformat(today) + timedelta(days=1)).isoformat()
+        async with api_client() as client:
+            session = (await client.post("/api/chat/sessions", json={})).json()
+            sid = session["id"]
+
+            async def make(title, category, cycle="day", focus_date=today):
+                resp = await client.post("/api/tasks", json={
+                    "title": title, "category": category, "cycle": cycle, "focusDate": focus_date,
+                })
+                assert resp.status_code == 201
+                return resp.json()
+
+            s1 = await make("今日学习一", "study")
+            s2 = await make("今日学习二", "study")
+            w1 = await make("今日工作一", "work")
+            w2 = await make("明日工作", "work", focus_date=tomorrow)
+            w3 = await make("本周工作", "work", cycle="week")
+
+            ask = (await client.post("/api/chat", json={"sessionId": sid, "content": "今日任务都完成了吗？"})).json()
+            assert ask["assistantMessage"].get("riskLevel") in (None, "L0")
+            assert not ask["assistantMessage"].get("actions")
+
+            done = (await client.post("/api/chat", json={"sessionId": sid, "content": "今日任务全部完成"})).json()
+            am = done["assistantMessage"]
+            assert am["riskLevel"] == "L1"
+            assert {a["entityId"] for a in am["actions"]} == {s1["id"], s2["id"], w1["id"]}
+            for action in am["actions"]:
+                assert action["type"] == "done_task"
+                assert action["undo"]["method"] == "PATCH"
+                assert action["undo"]["body"] == {"status": "todo"}
+            tasks = {item["id"]: item for item in (await client.get("/api/tasks")).json()}
+            assert tasks[s1["id"]]["status"] == "done"
+            assert tasks[w2["id"]]["status"] == "todo"
+            assert tasks[w3["id"]]["status"] == "todo"
+
+            undo = am["actions"][0]["undo"]
+            assert (await client.patch(undo["path"], json=undo["body"])).status_code == 200
+
+            s3 = await make("今日学习三", "study")
+            w4 = await make("今日工作二", "work")
+            study = (await client.post("/api/chat", json={"sessionId": sid, "content": "今日学习任务已完成"})).json()
+            sam = study["assistantMessage"]
+            assert sam["riskLevel"] == "L1"
+            assert {a["entityId"] for a in sam["actions"]} == {s1["id"], s3["id"]}
+            tasks = {item["id"]: item for item in (await client.get("/api/tasks")).json()}
+            assert tasks[w4["id"]]["status"] == "todo"
+
+            work = (await client.post("/api/chat", json={"sessionId": sid, "content": "今天工作任务全部完成"})).json()
+            wam = work["assistantMessage"]
+            assert wam["riskLevel"] == "L1"
+            assert {a["entityId"] for a in wam["actions"]} == {w4["id"]}
+
+            again = (await client.post("/api/chat", json={"sessionId": sid, "content": "今日任务已完成"})).json()
+            assert again["assistantMessage"]["riskLevel"] == "L0"
+            assert not again["assistantMessage"].get("actions")
+
+    run_api_test(_run())

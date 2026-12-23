@@ -273,6 +273,30 @@ def extract_schedule_title(text: str) -> str:
     return re.sub(r"[。！!，,]+$", "", value)
 
 
+def match_today_complete_all(text: str) -> str | None:
+    """识别「今日任务全部完成」「今天学习任务已完成」等批量勾选，返回 study / work / both。"""
+    if rx(r"[?？]|什么|多少|几件|哪些|有没有|吗|呢|进度|情况|状态|列表").search(text):
+        return None
+    if rx(r"(安排|日程|删除|删掉|清空|移除|清掉|[：:]|「|《|\"|这[项个条]|那[项个条]|这个|那个)").search(text):
+        return None
+    if not rx(r"今[天日]").search(text) or not rx(r"(任务|待办)").search(text):
+        return None
+    if not rx(
+        r"(已完成|完成了|全部完成|都完成|完成掉|做完|勾选上|勾选掉|勾选了|勾选完成|"
+        r"勾选|勾上|勾掉|勾了|打勾|标记完成|标为完成|完成)"
+    ).search(text):
+        return None
+    has_study = bool(rx(r"(学习|study)").search(text))
+    has_work = bool(rx(r"(工作|work)").search(text))
+    if has_study and has_work:
+        return "both"
+    if has_study:
+        return "study"
+    if has_work:
+        return "work"
+    return "both"
+
+
 def match_complete_task(text: str) -> bool:
     if rx(r"[?？]|什么|多少|几件|哪些|有没有|吗").search(text):
         return False
@@ -1011,6 +1035,37 @@ class ChatEngine:
         action = await self.execute_command(pending.command)
         return {"content": "已按确认执行：", "riskLevel": "L2", "actions": [action]}
 
+    # ----- 今日批量勾选 -----
+
+    async def _complete_today_tasks(self, category: str, today: str) -> dict:
+        categories = {"study", "work"} if category == "both" else {category}
+        label = {
+            "both": "今日学习/工作任务",
+            "study": "今日学习任务",
+            "work": "今日工作任务",
+        }[category]
+        targets = [
+            task
+            for task in await self._tasks()
+            if task.status == "todo"
+            and task.cycle == "day"
+            and task.focus_date == today
+            and task.category in categories
+        ]
+        if not targets:
+            return {"content": f"{label}已全部完成，无需重复勾选。", "riskLevel": "L0"}
+        actions = [
+            await self.execute_command(
+                self._make_command("done_task", {"taskId": task.id}, f"{task.id}:done")
+            )
+            for task in targets
+        ]
+        return {
+            "content": f"已勾选完成{label} {len(actions)} 项：",
+            "riskLevel": "L1",
+            "actions": actions,
+        }
+
     # ----- 回合主入口 -----
 
     async def run_chat_turn(self, session_id: str, content: str) -> dict:
@@ -1065,6 +1120,17 @@ class ChatEngine:
         carried: dict | None = None
 
         for clause in clauses:
+            today_category = match_today_complete_all(clause)
+            if today_category:
+                reply = await self._complete_today_tasks(today_category, today)
+                contents.append(reply["content"])
+                if reply.get("actions"):
+                    actions.extend(reply["actions"])
+                if reply.get("riskLevel"):
+                    risk_level = reply["riskLevel"] if risk_level is None else max(
+                        risk_level, reply["riskLevel"]
+                    )
+                continue
             mention_task = extract_mentioned_task(clause)
             mention_schedule = extract_mentioned_schedule(clause)
             if mention_task:

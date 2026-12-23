@@ -16,8 +16,7 @@ import './chat.css'
 const QUICK_CHIPS = [
   { label: '今天做了什么', prompt: '今天做了什么？' },
   { label: '这周专注了多久', prompt: '这周专注了多久？' },
-  { label: '加个工作任务', prompt: '加个工作任务：明天交周报' },
-  { label: '记个灵感', prompt: '记个灵感：把周末留给散步' },
+  { label: '今日任务全部完成', prompt: '今日任务全部完成' },
   { label: '推送今日小结', prompt: '推送今日小结到微信' },
 ]
 
