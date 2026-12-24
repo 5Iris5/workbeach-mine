@@ -144,7 +144,9 @@ def _card_done(habit_id: str, item: HabitCheckIn | None, goal: HealthGoal) -> bo
         return bool(item and item.done)
     if habit_id == "health-weigh":
         return item is not None and item.weight_kg is not None
-    # 运动卡占分母但不计完成
+    if habit_id == "health-exercise":
+        # 运动卡现已开放弹窗打卡，填写后计入完成
+        return bool(item and item.done)
     return False
 
 

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowUpRight, CalendarDays } from 'lucide-react'
 import { formatDate, shiftDate } from '../../lib/date'
 import { holidayDatesOfYear, listHolidayPeriods } from '../../lib/holidays'
@@ -27,10 +27,13 @@ import './calendar.css'
 
 export function CalendarPage() {
   const today = formatDate(new Date())
+  const [searchParams] = useSearchParams()
+  const dateParam = searchParams.get('date')
+  const initialDate = dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? dateParam : today
   const { year: todayYear, month: todayMonth } = parseDayKey(today)
-  const [viewYear, setViewYear] = useState(todayYear)
-  const [viewMonth, setViewMonth] = useState(todayMonth)
-  const [selectedDate, setSelectedDate] = useState(today)
+  const [viewYear, setViewYear] = useState(parseDayKey(initialDate).year)
+  const [viewMonth, setViewMonth] = useState(parseDayKey(initialDate).month)
+  const [selectedDate, setSelectedDate] = useState(initialDate)
 
   const monthFrom = toDayKey(viewYear, viewMonth, 1)
   const monthTo = toDayKey(viewYear, viewMonth + 1, 0)

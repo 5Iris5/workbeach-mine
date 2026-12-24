@@ -11,11 +11,13 @@ import {
   buildHabitRanking,
   buildWeeklyMissed,
   buildWeeklyRanking,
+  composeExerciseTypes,
   computeSleepHours,
   daysInYear,
   evaluateTodayCards,
   isCheckInBeforeTarget,
   monthDayKeys,
+  splitExerciseTypes,
 } from './logic'
 
 const goal: HealthGoal = {
@@ -94,7 +96,7 @@ describe('今日打卡卡片状态', () => {
     expect(byKey.skincare.done).toBe(true)
     expect(byKey.footbath.label).toBe('已打卡')
     expect(byKey.weigh).toMatchObject({ done: true, label: '62.4kg' })
-    expect(byKey.exercise).toMatchObject({ done: false, label: '未记录' })
+    expect(byKey.exercise).toMatchObject({ done: false, label: '点击记录' })
     expect(byKey.cooking.done).toBe(true)
     expect(cards.filter((card) => card.done)).toHaveLength(5)
     expect(cards).toHaveLength(8)
@@ -198,5 +200,48 @@ describe('睡眠时长、周排行与未完成原因', () => {
     expect(yearRows[0].totalDays).toBe(365)
     expect(yearRows[0].percent).toBeCloseTo((3 / 365) * 100)
     expect(daysInYear(2028)).toBe(366)
+  })
+})
+
+describe('运动打卡卡片', () => {
+  it('记录运动类型与时长后展示文案并标记完成', () => {
+    const empty = evaluateTodayCards([], '2026-12-24', goal)
+    const emptyExercise = empty.find((card) => card.key === 'exercise')
+    expect(emptyExercise?.done).toBe(false)
+    expect(emptyExercise?.label).toBe('点击记录')
+
+    const cards = evaluateTodayCards(
+      [record(HEALTH_HABIT_ID.exercise, '2026-12-24', {
+        done: true,
+        exerciseTypes: ['跑步', '游泳'],
+        exerciseMinutes: 35,
+        afterExerciseWeightKg: 57.9,
+      })],
+      '2026-12-24',
+      goal,
+    )
+    const exercise = cards.find((card) => card.key === 'exercise')
+    expect(exercise?.done).toBe(true)
+    expect(exercise?.label).toBe('跑步、游泳 · 35分钟')
+  })
+})
+
+describe('运动类型多选与「其他」补充', () => {
+  it('已存类型还原为选中项，未知类型归入「其他」补充文本', () => {
+    expect(splitExerciseTypes()).toEqual({ selected: [], customText: '' })
+    expect(splitExerciseTypes(['散步', '羽毛球', '其他'])).toEqual({
+      selected: ['散步', '羽毛球', '其他'],
+      customText: '',
+    })
+    expect(splitExerciseTypes(['跑步', '攀岩'])).toEqual({
+      selected: ['跑步', '其他'],
+      customText: '攀岩',
+    })
+  })
+
+  it('「其他」补充文本替换占位项，空白时保留「其他」', () => {
+    expect(composeExerciseTypes(['跳操', '其他'], '  攀岩  ')).toEqual(['跳操', '攀岩'])
+    expect(composeExerciseTypes(['跳操', '其他'], '  ')).toEqual(['跳操', '其他'])
+    expect(composeExerciseTypes([], '攀岩')).toEqual([])
   })
 })

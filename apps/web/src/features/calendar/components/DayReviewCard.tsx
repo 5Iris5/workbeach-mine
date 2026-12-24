@@ -12,9 +12,8 @@ import {
   type Task,
 } from '@workbeach/shared'
 import { PastelIcon, type PastelIconName } from '../../../components/PastelIcon'
-import { formatTime } from '../../../lib/date'
 import { evaluateTodayCards, formatSleepHours } from '../../health/logic'
-import type { SleepSummary } from '../logic'
+import { healthDetail, type SleepSummary } from '../logic'
 import '../calendar.css'
 
 const MOOD_OPTIONS: Record<MoodValue, { icon: PastelIconName; label: string }> = {
@@ -79,39 +78,6 @@ function scheduleTime(schedule: Schedule): string {
       : schedule.startTime
   }
   return '未设时间'
-}
-
-/** 健康打卡明细：早睡/早起取跨日配对时间，其余取当天实际打卡数据 */
-function healthDetail(
-  habitId: string,
-  item: HabitCheckIn | undefined,
-  sleep: SleepSummary,
-  goal: HealthGoal | null,
-): string {
-  if (habitId === 'health-sleep' || habitId === 'health-wake') {
-    const label = habitId === 'health-sleep' ? '早睡' : '早起'
-    return sleep.parts.find((part) => part.label === label)?.time ?? '未记录'
-  }
-  if (habitId === 'health-water') {
-    const ml = item?.waterMl
-    if (ml === undefined) return '未记录'
-    return goal && ml < goal.waterTargetMl
-      ? `${ml}ml / 目标 ${goal.waterTargetMl}ml`
-      : `${ml}ml`
-  }
-  if (habitId === 'health-skincare' || habitId === 'health-cooking') {
-    return item?.selectedItems?.length ? item.selectedItems.join('、') : '未记录'
-  }
-  if (habitId === 'health-footbath') {
-    return item?.done ? '已打卡' : '未记录'
-  }
-  if (habitId === 'health-weigh') {
-    return item?.weightKg !== undefined ? `${item.weightKg}kg` : '未记录'
-  }
-  if (item?.checkedInAt) {
-    return `打卡于 ${formatTime(new Date(item.checkedInAt))}`
-  }
-  return '未记录'
 }
 
 export function DayReviewCard({ data }: { data: DayReviewData }) {

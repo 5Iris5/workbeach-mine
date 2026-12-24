@@ -11,6 +11,7 @@ import { LifeArticlePage } from './features/life/LifeArticlePage'
 import { InspirationPage } from './features/inspiration/InspirationPage'
 import { CalendarPage } from './features/calendar/CalendarPage'
 import { AnnualGoalsPage } from './features/calendar/AnnualGoalsPage'
+import { ReviewPage } from './features/review/ReviewPage'
 import { navGroups, settingsItem } from './navigation'
 
 export default function App() {
@@ -22,7 +23,8 @@ export default function App() {
       item.path !== '/health' &&
       item.path !== '/life' &&
       item.path !== '/inspiration' &&
-      item.path !== '/calendar',
+      item.path !== '/calendar' &&
+      item.path !== '/review',
   )
 
   return (
@@ -40,6 +42,7 @@ export default function App() {
         <Route path="/inspiration" element={<InspirationPage />} />
         <Route path="/calendar" element={<CalendarPage />} />
         <Route path="/calendar/goals" element={<AnnualGoalsPage />} />
+        <Route path="/review" element={<ReviewPage />} />
         {routes.map((item) => (
           <Route
             key={item.path}

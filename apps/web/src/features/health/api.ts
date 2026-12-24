@@ -14,6 +14,9 @@ export interface HealthCheckInPayload {
   waterMl?: number | null
   selectedItems?: string[] | null
   weightKg?: number | null
+  exerciseTypes?: string[] | null
+  exerciseMinutes?: number | null
+  afterExerciseWeightKg?: number | null
   reason?: string | null
 }
 

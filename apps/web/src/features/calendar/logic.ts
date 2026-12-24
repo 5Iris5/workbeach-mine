@@ -3,6 +3,7 @@ import {
   type AnnualGoalBlock,
   type Anniversary,
   type HabitCheckIn,
+  type HealthGoal,
 } from '@workbeach/shared'
 import { formatTime } from '../../lib/date'
 import type { HolidayPeriod } from '../../lib/holidays'
@@ -216,6 +217,45 @@ export function summarizeSleep(checkIns: HabitCheckIn[], date?: string): SleepSu
     }
   }
   return { mode: 'partial', parts }
+}
+
+/** 当日回顾「健康打卡」明细：早睡/早起取跨日配对时间，其余取当天实际打卡数据 */
+export function healthDetail(
+  habitId: string,
+  item: HabitCheckIn | undefined,
+  sleep: SleepSummary,
+  goal: HealthGoal | null,
+): string {
+  if (habitId === HEALTH_HABIT_ID.sleep || habitId === HEALTH_HABIT_ID.wake) {
+    const label = habitId === HEALTH_HABIT_ID.sleep ? '早睡' : '早起'
+    return sleep.parts.find((part) => part.label === label)?.time ?? '未记录'
+  }
+  if (habitId === HEALTH_HABIT_ID.water) {
+    const ml = item?.waterMl
+    if (ml === undefined) return '未记录'
+    return goal && ml < goal.waterTargetMl
+      ? `${ml}ml / 目标 ${goal.waterTargetMl}ml`
+      : `${ml}ml`
+  }
+  if (habitId === HEALTH_HABIT_ID.skincare || habitId === HEALTH_HABIT_ID.cooking) {
+    return item?.selectedItems?.length ? item.selectedItems.join('、') : '未记录'
+  }
+  if (habitId === HEALTH_HABIT_ID.footbath) {
+    return item?.done ? '已打卡' : '未记录'
+  }
+  if (habitId === HEALTH_HABIT_ID.weigh) {
+    return item?.weightKg !== undefined ? `${item.weightKg}kg` : '未记录'
+  }
+  if (habitId === HEALTH_HABIT_ID.exercise) {
+    const parts: string[] = []
+    if (item?.exerciseTypes?.length) parts.push(item.exerciseTypes.join('、'))
+    if (item?.exerciseMinutes !== undefined) parts.push(`${item.exerciseMinutes}分钟`)
+    return parts.length > 0 ? parts.join(' · ') : '未记录'
+  }
+  if (item?.checkedInAt) {
+    return `打卡于 ${formatTime(new Date(item.checkedInAt))}`
+  }
+  return '未记录'
 }
 
 export interface MonthCell {

@@ -1,4 +1,6 @@
 import {
+  EXERCISE_OPTIONS,
+  EXERCISE_OTHER,
   HEALTH_HABIT_ID,
   HEALTH_HABITS,
   HEALTH_SLEEP_HOURS_DEFAULT,
@@ -55,6 +57,32 @@ export function findCheckIn(
   date: string,
 ): HabitCheckIn | undefined {
   return checkIns.find((item) => item.habitId === habitId && item.date === date)
+}
+
+/** 已存的多选运动类型 → 弹窗选中项 + 「其他」补充文本 */
+export function splitExerciseTypes(initial?: string[]): {
+  selected: string[]
+  customText: string
+} {
+  const known: readonly string[] = EXERCISE_OPTIONS.filter(
+    (option) => option !== EXERCISE_OTHER,
+  )
+  const values = initial ?? []
+  const selected = values.filter((value) => known.includes(value))
+  const custom = values.filter((value) => !known.includes(value) && value !== EXERCISE_OTHER)
+  if (custom.length > 0) {
+    return { selected: [...selected, EXERCISE_OTHER], customText: custom.join('、') }
+  }
+  if (values.includes(EXERCISE_OTHER)) selected.push(EXERCISE_OTHER)
+  return { selected, customText: '' }
+}
+
+/** 弹窗选中项 + 「其他」补充文本 → 落库的多选运动类型 */
+export function composeExerciseTypes(selected: string[], customText: string): string[] {
+  const custom = customText.trim()
+  return selected.map((option) =>
+    option === EXERCISE_OTHER && custom ? custom : option,
+  )
 }
 
 /** 以中午 12:00 为日界：23:30 → 690，次日 00:30 → 750（晚于早睡目标） */
@@ -173,8 +201,16 @@ function buildCardState(
         done: item?.weightKg !== undefined,
         label: item?.weightKg !== undefined ? `${item.weightKg}kg` : '点击填写',
       }
-    case 'exercise':
-      return { ...base, done: false, label: '未记录' }
+    case 'exercise': {
+      const types = item?.exerciseTypes ?? []
+      const minutes = item?.exerciseMinutes
+      const label = types.length > 0
+        ? `${types.join('、')}${minutes !== undefined ? ` · ${minutes}分钟` : ''}`
+        : minutes !== undefined
+          ? `${minutes}分钟`
+          : '点击记录'
+      return { ...base, done: Boolean(item?.done), label }
+    }
   }
 }
 

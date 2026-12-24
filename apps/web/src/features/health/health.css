@@ -674,6 +674,42 @@
   font-size: 13px;
 }
 
+.health-exercise-types {
+  margin-bottom: 14px;
+}
+
+.health-exercise-custom {
+  margin-top: 8px;
+}
+
+.health-exercise-custom input {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 8px 12px;
+  font-size: 13px;
+  outline: none;
+}
+
+.health-exercise-custom input::placeholder {
+  color: var(--text-muted);
+}
+
+.health-exercise-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.health-exercise-field-label {
+  margin: 0 0 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .health-reason-field {
   position: relative;
   display: block;

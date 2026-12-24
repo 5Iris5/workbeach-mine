@@ -6,6 +6,34 @@
   margin: 0 auto;
 }
 
+/* 页面头部：与统计复盘页一致的分组编号、大标题与功能说明 */
+.learning-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.learning-eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.learning-title {
+  margin: 4px 0 2px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.learning-subtitle {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
 /* 顶部日期条不要白底卡片，直接落在页面底色上 */
 .learning-datebar {
   display: flex;
@@ -429,13 +457,13 @@
 }
 
 .cycle-week {
-  --cycle-accent: #99d167;
-  background: linear-gradient(135deg, #ecf8d9 0%, #fafdf3 52%, #fdfff9 100%);
+  --cycle-accent: #639fff;
+  background: linear-gradient(135deg, #e6f0ff 0%, #f5f9ff 52%, #fbfdff 100%);
 }
 
 .cycle-month {
-  --cycle-accent: #639fff;
-  background: linear-gradient(135deg, #e6f0ff 0%, #f5f9ff 52%, #fbfdff 100%);
+  --cycle-accent: #99d167;
+  background: linear-gradient(135deg, #ecf8d9 0%, #fafdf3 52%, #fdfff9 100%);
 }
 
 .cycle-section .task-check {
@@ -568,7 +596,6 @@
   align-items: center;
   gap: 10px;
   padding: 8px 12px;
-  border-radius: 10px;
   background: var(--surface-2);
   font-size: 12px;
 }

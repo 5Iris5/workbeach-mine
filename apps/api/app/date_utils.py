@@ -67,6 +67,8 @@ def period_range(anchor: str, period: str) -> tuple[str, str]:
     if period == "week":
         monday = base - timedelta(days=base.weekday())
         return monday.isoformat(), (monday + timedelta(days=6)).isoformat()
+    if period == "year":
+        return f"{base.year}-01-01", f"{base.year}-12-31"
     first = base.replace(day=1)
     if first.month == 12:
         last = date(first.year, 12, 31)

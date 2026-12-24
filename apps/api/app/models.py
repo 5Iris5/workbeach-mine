@@ -87,6 +87,9 @@ class HabitCheckIn(EntityMixin, Base):
     water_ml: Mapped[int | None] = mapped_column(Integer, nullable=True)
     selected_items: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
     weight_kg: Mapped[float | None] = mapped_column(nullable=True)
+    exercise_types: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
+    exercise_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    after_exercise_weight_kg: Mapped[float | None] = mapped_column(nullable=True)
     reason: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
 

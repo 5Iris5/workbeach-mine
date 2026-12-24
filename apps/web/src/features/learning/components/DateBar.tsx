@@ -8,14 +8,6 @@ interface DateBarProps {
   onSelect: (date: string) => void
 }
 
-const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
-
-function labelOf(date: string): string {
-  const [year, month, day] = date.split('-').map(Number)
-  const weekday = new Date(year, month - 1, day).getDay()
-  return `${year} 年 ${month} 月 ${day} 日 · ${WEEKDAYS[weekday]}`
-}
-
 export function DateBar({ date, today, readOnly, onSelect }: DateBarProps) {
   return (
     <div className="learning-datebar">
@@ -46,10 +38,11 @@ export function DateBar({ date, today, readOnly, onSelect }: DateBarProps) {
           </button>
         )}
       </div>
-      <div className="datebar-label">
-        <span>{labelOf(date)}</span>
-        {readOnly && <span className="datebar-readonly">历史视图 · 仅可查看</span>}
-      </div>
+      {readOnly && (
+        <div className="datebar-label">
+          <span className="datebar-readonly">历史视图 · 仅可查看</span>
+        </div>
+      )}
     </div>
   )
 }

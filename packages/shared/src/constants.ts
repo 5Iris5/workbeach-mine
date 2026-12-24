@@ -41,3 +41,6 @@ export const HEALTH_SLEEP_HOURS_DEFAULT = 7.5
 
 export const SKINCARE_OPTIONS = ['水乳', '面霜', '面膜', '脱毛', '清洁', '美容院'] as const
 export const COOKING_OPTIONS = ['早餐', '中餐', '晚餐'] as const
+export const EXERCISE_OPTIONS = ['散步', '跑步', '跳操', '游泳', '羽毛球', '爬山', '力量', '其他'] as const
+/** 选中「其他」时允许补充填写具体运动类型 */
+export const EXERCISE_OTHER = '其他'

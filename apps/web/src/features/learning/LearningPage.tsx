@@ -39,6 +39,12 @@ export function LearningPage() {
 
   return (
     <div className="learning-page">
+      <header className="learning-header">
+        <p className="learning-eyebrow">02 / CALENDAR · 专注</p>
+        <h1 className="learning-title">专注</h1>
+        <p className="learning-subtitle">专注计时与记录 · 日/周/月周期任务 · 三段式打卡与标签管理</p>
+      </header>
+
       <DateBar date={selectedDate} today={today} onSelect={selectDate} readOnly={readOnly} />
 
       <div className="learning-top">

@@ -98,6 +98,17 @@ async def save_check_in(
     data = payload.model_dump(exclude_unset=True)
     if data.get("water_ml") is not None:
         data["water_ml"] = round(data["water_ml"])
+    if data.get("exercise_minutes") is not None:
+        data["exercise_minutes"] = round(data["exercise_minutes"])
+    if data.get("exercise_types") is not None:
+        seen: set[str] = set()
+        types: list[str] = []
+        for raw in data["exercise_types"]:
+            name = str(raw).strip()
+            if name and name not in seen:
+                seen.add(name)
+                types.append(name)
+        data["exercise_types"] = types or None
     if record is None:
         record = HabitCheckIn(
             id=new_id(), user_id=user_id, created_at=now, updated_at=now,

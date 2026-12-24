@@ -26,7 +26,11 @@ import {
   type HealthCardState,
 } from './logic'
 import { HealthGoalsCard } from './components/HealthGoalsCard'
-import { HealthModal, type HealthModalState } from './components/HealthModal'
+import {
+  HealthModal,
+  type ExerciseSubmitPayload,
+  type HealthModalState,
+} from './components/HealthModal'
 import { MonthMatrixCard } from './components/MonthMatrixCard'
 import {
   WeeklyRankingCard,
@@ -204,7 +208,14 @@ export function HealthPage() {
         })
         break
       case 'exercise':
-        showNotice('运动独立页面暂未开放')
+        setModal({
+          type: 'exercise',
+          habitId: card.id,
+          title: card.name,
+          initialTypes: current?.exerciseTypes,
+          initialMinutes: current?.exerciseMinutes,
+          initialWeight: current?.afterExerciseWeightKg,
+        })
         break
     }
   }
@@ -237,6 +248,19 @@ export function HealthPage() {
         weightKg: value,
       })
     }
+    setModal(null)
+  }
+
+  function handleExerciseSubmit(payload: ExerciseSubmitPayload) {
+    if (modal?.type !== 'exercise') return
+    void persist({
+      habitId: modal.habitId,
+      date: today,
+      done: true,
+      exerciseTypes: payload.exerciseTypes,
+      exerciseMinutes: payload.exerciseMinutes,
+      afterExerciseWeightKg: payload.afterExerciseWeightKg,
+    })
     setModal(null)
   }
 
@@ -319,6 +343,7 @@ export function HealthPage() {
         onClose={() => setModal(null)}
         onOptionsSubmit={handleOptionsSubmit}
         onNumberSubmit={handleNumberSubmit}
+        onExerciseSubmit={handleExerciseSubmit}
         onReasonSubmit={handleReasonSubmit}
       />
 

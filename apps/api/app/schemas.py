@@ -130,6 +130,9 @@ class HabitCheckInOut(EntitySchema):
     water_ml: int | None = None
     selected_items: list[str] | None = None
     weight_kg: float | None = None
+    exercise_types: list[str] | None = None
+    exercise_minutes: int | None = None
+    after_exercise_weight_kg: float | None = None
     reason: str | None = None
 
 
@@ -141,6 +144,9 @@ class HabitCheckInCreate(SchemaBase):
     water_ml: float | None = None
     selected_items: list[str] | None = None
     weight_kg: float | None = None
+    exercise_types: list[str] | None = None
+    exercise_minutes: float | None = None
+    after_exercise_weight_kg: float | None = None
     reason: str | None = None
 
 

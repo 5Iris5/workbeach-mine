@@ -3,6 +3,7 @@ import type { AnnualGoalBlock, Anniversary, HabitCheckIn } from '@workbeach/shar
 import {
   countGoalChecks,
   daysBetween,
+  healthDetail,
   holidayOnDate,
   monthCells,
   nextAnniversaryDate,
@@ -223,5 +224,36 @@ describe('monthCells and daysBetween', () => {
       '2026-12-19',
     ])
     expect(daysBetween('2026-12-19', '2026-12-31')).toBe(12)
+  })
+})
+
+describe('当日回顾健康打卡明细', () => {
+  const sleep = summarizeSleep([])
+  const goal = null
+
+  it('运动行展示多选类型与运动时间', () => {
+    const item = checkIn('health-exercise')
+    item.exerciseTypes = ['游泳', '爬山', '攀岩']
+    item.exerciseMinutes = 45
+    expect(healthDetail('health-exercise', item, sleep, goal)).toBe('游泳、爬山、攀岩 · 45分钟')
+  })
+
+  it('运动行只有类型或只有时间时分别展示，都没有则未记录', () => {
+    const onlyTypes = checkIn('health-exercise')
+    onlyTypes.exerciseTypes = ['跑步']
+    expect(healthDetail('health-exercise', onlyTypes, sleep, goal)).toBe('跑步')
+
+    const onlyMinutes = checkIn('health-exercise')
+    onlyMinutes.exerciseMinutes = 30
+    expect(healthDetail('health-exercise', onlyMinutes, sleep, goal)).toBe('30分钟')
+
+    expect(healthDetail('health-exercise', undefined, sleep, goal)).toBe('未记录')
+  })
+
+  it('其他习惯明细口径不变', () => {
+    const weigh = checkIn('health-weigh')
+    weigh.weightKg = 57.8
+    expect(healthDetail('health-weigh', weigh, sleep, goal)).toBe('57.8kg')
+    expect(healthDetail('health-footbath', checkIn('health-footbath'), sleep, goal)).toBe('已打卡')
   })
 })
