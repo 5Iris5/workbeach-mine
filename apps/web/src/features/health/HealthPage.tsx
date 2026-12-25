@@ -298,45 +298,57 @@ export function HealthPage() {
 
   return (
     <div className="health-page">
-      <div className="health-main">
-        {goal ? (
-          <TodayCheckInCard
-            cards={cards}
-            doneCount={doneCount}
-            onCardClick={handleCardClick}
-          />
-        ) : (
-          <section className="health-card health-loading">加载健康数据…</section>
-        )}
-        <div className="health-mid">
-          <WeeklyRankingCard
-            rows={ranking}
-            period={rankingPeriod}
-            onPeriodChange={setRankingPeriod}
-          />
-          <WeeklyMissedCard
-            rows={missedRows}
-            weekDays={weekDays}
-            onOpenReason={(payload) => setModal({ type: 'reason', ...payload })}
-          />
+      <header className="health-header">
+        <p className="health-eyebrow">03 / LIFE · 健康</p>
+        <h1 className="health-title">健康</h1>
+        <p className="health-subtitle">
+          每日 8 项习惯打卡 · 体重与运动记录 · 本周排行、未完成原因与月度进度
+        </p>
+      </header>
+
+      <div className="health-grid">
+        <HealthGoalsCard
+          goal={goal}
+          checkIns={checkIns}
+          today={today}
+          onUpdate={handleGoalUpdate}
+        />
+        <div className="health-main">
+          {goal ? (
+            <TodayCheckInCard
+              cards={cards}
+              doneCount={doneCount}
+              onCardClick={handleCardClick}
+            />
+          ) : (
+            <section className="health-card health-loading">加载健康数据…</section>
+          )}
+          <div className="health-mid">
+            <WeeklyRankingCard
+              rows={ranking}
+              period={rankingPeriod}
+              onPeriodChange={setRankingPeriod}
+            />
+            <WeeklyMissedCard
+              rows={missedRows}
+              weekDays={weekDays}
+              onOpenReason={(payload) => setModal({ type: 'reason', ...payload })}
+            />
+          </div>
         </div>
+
+        
+
+        <MonthMatrixCard
+          year={month.year}
+          month={month.month}
+          dayKeys={dayKeys}
+          checkIns={checkIns}
+          today={today}
+          onShiftMonth={shiftMonth}
+          onExport={() => void handleExportMatrix()}
+        />
       </div>
-
-      <HealthGoalsCard
-        goal={goal}
-        checkIns={checkIns}
-        onUpdate={handleGoalUpdate}
-      />
-
-      <MonthMatrixCard
-        year={month.year}
-        month={month.month}
-        dayKeys={dayKeys}
-        checkIns={checkIns}
-        today={today}
-        onShiftMonth={shiftMonth}
-        onExport={() => void handleExportMatrix()}
-      />
 
       <HealthModal
         state={modal}

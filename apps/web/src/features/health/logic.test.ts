@@ -15,6 +15,7 @@ import {
   computeSleepHours,
   daysInYear,
   evaluateTodayCards,
+  exerciseWeightDelta,
   isCheckInBeforeTarget,
   monthDayKeys,
   splitExerciseTypes,
@@ -163,7 +164,7 @@ describe('睡眠时长、周排行与未完成原因', () => {
     expect(monthDayKeys(2028, 2)).toHaveLength(29)
   })
 
-  it('起始/运动计算体重自动取最早/最近称重', () => {
+  it('起始体重留空自动取最早称重', () => {
     const checkIns = [
       record(HEALTH_HABIT_ID.weigh, '2026-12-10', { weightKg: 64 }),
       record(HEALTH_HABIT_ID.weigh, '2026-12-18', { weightKg: 62 }),
@@ -200,6 +201,72 @@ describe('睡眠时长、周排行与未完成原因', () => {
     expect(yearRows[0].totalDays).toBe(365)
     expect(yearRows[0].percent).toBeCloseTo((3 / 365) * 100)
     expect(daysInYear(2028)).toBe(366)
+  })
+})
+
+describe('运动计算体重（称重 − 运动后体重）', () => {
+  const date = '2026-12-25'
+
+  it('两者同时存在才做差，保留负值并消除浮点误差', () => {
+    expect(
+      exerciseWeightDelta(
+        [
+          record(HEALTH_HABIT_ID.weigh, date, { weightKg: 57.5 }),
+          record(HEALTH_HABIT_ID.exercise, date, {
+            afterExerciseWeightKg: 57.3,
+          }),
+        ],
+        date,
+      ),
+    ).toBe(0.2)
+    expect(
+      exerciseWeightDelta(
+        [
+          record(HEALTH_HABIT_ID.weigh, date, { weightKg: 57.3 }),
+          record(HEALTH_HABIT_ID.exercise, date, {
+            afterExerciseWeightKg: 57.5,
+          }),
+        ],
+        date,
+      ),
+    ).toBe(-0.2)
+  })
+
+  it('缺任一项、不是同一天或值为 null 时默认为 0', () => {
+    expect(
+      exerciseWeightDelta(
+        [record(HEALTH_HABIT_ID.weigh, date, { weightKg: 57.5 })],
+        date,
+      ),
+    ).toBe(0)
+    expect(
+      exerciseWeightDelta(
+        [record(HEALTH_HABIT_ID.exercise, date, { afterExerciseWeightKg: 57.3 })],
+        date,
+      ),
+    ).toBe(0)
+    expect(
+      exerciseWeightDelta(
+        [
+          record(HEALTH_HABIT_ID.weigh, '2026-12-24', { weightKg: 57.5 }),
+          record(HEALTH_HABIT_ID.exercise, date, {
+            afterExerciseWeightKg: 57.3,
+          }),
+        ],
+        date,
+      ),
+    ).toBe(0)
+    expect(
+      exerciseWeightDelta(
+        [
+          record(HEALTH_HABIT_ID.weigh, date, { weightKg: 57.5 }),
+          record(HEALTH_HABIT_ID.exercise, date, {
+            afterExerciseWeightKg: undefined,
+          }),
+        ],
+        date,
+      ),
+    ).toBe(0)
   })
 })
 

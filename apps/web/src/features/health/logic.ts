@@ -299,7 +299,7 @@ export function daysInYear(year: number): number {
   return new Date(year, 1, 29).getMonth() === 1 ? 366 : 365
 }
 
-/** 起始体重留空时取最早一次称重；运动计算体重留空时取最近一次称重 */
+/** 起始体重留空时取最早一次称重；latest 模式按日期倒序取最近称重 */
 export function autoWeight(
   checkIns: HabitCheckIn[],
   mode: 'earliest' | 'latest',
@@ -315,4 +315,19 @@ export function autoWeight(
         : b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt),
     )
   return weights[0]?.weightKg
+}
+
+/** 当天「称重 − 运动后体重」；任一缺失则为 0，保留负值 */
+export function exerciseWeightDelta(
+  checkIns: HabitCheckIn[],
+  date: string,
+): number {
+  const weigh = findCheckIn(checkIns, HEALTH_HABIT_ID.weigh, date)?.weightKg
+  const afterExercise = findCheckIn(
+    checkIns,
+    HEALTH_HABIT_ID.exercise,
+    date,
+  )?.afterExerciseWeightKg
+  if (weigh === undefined || afterExercise === undefined) return 0
+  return Math.round((weigh - afterExercise) * 100) / 100
 }

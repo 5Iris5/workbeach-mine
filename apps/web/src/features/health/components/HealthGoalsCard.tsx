@@ -9,7 +9,12 @@ import {
 } from '@workbeach/shared'
 import { weekStartKey } from '../../../lib/date'
 import type { HealthGoalPayload } from '../api'
-import { autoWeight, computeSleepHours, formatSleepHours } from '../logic'
+import {
+  autoWeight,
+  computeSleepHours,
+  exerciseWeightDelta,
+  formatSleepHours,
+} from '../logic'
 
 type EditableKey =
   | 'sleepTime'
@@ -17,26 +22,28 @@ type EditableKey =
   | 'waterTargetMl'
   | 'startWeightKg'
   | 'targetWeightKg'
-  | 'exerciseWeightKg'
 
 interface HealthGoalsCardProps {
   goal: HealthGoal | null
   checkIns: HabitCheckIn[]
+  today: string
   onUpdate: (payload: HealthGoalPayload) => Promise<void>
 }
 
 interface GoalRow {
-  key: EditableKey | 'sleepHours'
+  key: EditableKey | 'sleepHours' | 'exerciseWeightKg'
   label: string
   hint: string
   value: string
   auto?: boolean
   locked?: boolean
+  readOnly?: boolean
 }
 
 export function HealthGoalsCard({
   goal,
   checkIns,
+  today,
   onUpdate,
 }: HealthGoalsCardProps) {
   const [editingKey, setEditingKey] = useState<EditableKey | null>(null)
@@ -48,9 +55,8 @@ export function HealthGoalsCard({
     goal?.sleepTimeUpdatedWeek && goal.sleepTimeUpdatedWeek === weekStartKey(),
   )
   const autoStart = autoWeight(checkIns, 'earliest')
-  const autoExercise = autoWeight(checkIns, 'latest')
   const startWeight = goal?.startWeightKg ?? autoStart
-  const exerciseWeight = goal?.exerciseWeightKg ?? autoExercise
+  const exerciseWeight = exerciseWeightDelta(checkIns, today)
 
   const rows: GoalRow[] = [
     {
@@ -71,6 +77,7 @@ export function HealthGoalsCard({
       label: '睡觉时长',
       hint: '早睡打卡时间与早起打卡时间差',
       value: formatSleepHours(computeSleepHours(checkIns)),
+      readOnly: true,
     },
     {
       key: 'waterTargetMl',
@@ -93,15 +100,22 @@ export function HealthGoalsCard({
     },
     {
       key: 'exerciseWeightKg',
-      label: '运动计算体重',
-      hint: '留空自动跟随最近体重，填了则以填入为准',
-      value: exerciseWeight !== undefined ? `${exerciseWeight}kg` : 'kg',
-      auto: goal?.exerciseWeightKg == null && autoExercise !== undefined,
+      label: '运动后体重差',
+      hint: '称重 − 运动后体重，缺一项则为 0',
+      value: `${exerciseWeight}kg`,
+      auto: true,
+      readOnly: true,
     },
   ]
 
   function beginEdit(row: GoalRow) {
-    if (row.key === 'sleepHours') return
+    if (
+      row.readOnly ||
+      row.key === 'sleepHours' ||
+      row.key === 'exerciseWeightKg'
+    ) {
+      return
+    }
     setError(null)
     if (row.locked) {
       setError('本周已修改过，下周一可再修改')
@@ -223,11 +237,13 @@ export function HealthGoalsCard({
               ) : (
                 <button
                   type="button"
-                  className={`goal-value${row.key === 'sleepHours' ? ' readonly' : ''}`}
-                  disabled={row.key === 'sleepHours'}
+                  className={`goal-value${row.readOnly ? ' readonly' : ''}`}
+                  disabled={row.readOnly}
                   title={
-                    row.key === 'sleepHours'
-                      ? '由早睡/早起打卡时间自动计算'
+                    row.readOnly
+                      ? row.key === 'sleepHours'
+                        ? '由早睡/早起打卡时间自动计算'
+                        : '由当天称重与运动后体重自动计算'
                       : row.locked
                         ? '本周已修改过，下周一可再修改'
                         : '点击修改'
@@ -238,9 +254,9 @@ export function HealthGoalsCard({
                   <span>{row.value}</span>
                   {row.locked ? (
                     <Lock size={12} strokeWidth={1.8} aria-hidden="true" />
-                  ) : row.key !== 'sleepHours' ? (
+                  ) : row.readOnly ? null : (
                     <Pencil size={11} strokeWidth={1.8} aria-hidden="true" />
-                  ) : null}
+                  )}
                 </button>
               )}
             </div>
