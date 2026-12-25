@@ -473,3 +473,21 @@ class PendingConfirmResponse(SchemaBase):
     content: str
     risk_level: str | None = None
     actions: list[ChatActionOut] | None = None
+
+
+class LoginRequest(SchemaBase):
+    username: str = Field(min_length=1, max_length=64)
+    password: str = Field(min_length=1, max_length=200)
+
+
+class UserProfileOut(SchemaBase):
+    id: str
+    username: str
+    display_name: str | None = None
+    avatar_url: str | None = None
+    auth_mode: str = "dev"
+
+
+class UserProfilePatch(SchemaBase):
+    display_name: str | None = None
+    avatar_url: str | None = None

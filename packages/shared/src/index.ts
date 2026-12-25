@@ -1,4 +1,5 @@
 export * from './constants'
+export * from './entities/user'
 export * from './api/endpoints'
 export * from './api/dto'
 export * from './tools/registry'

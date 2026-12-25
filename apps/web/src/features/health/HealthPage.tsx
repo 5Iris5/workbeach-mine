@@ -307,12 +307,6 @@ export function HealthPage() {
       </header>
 
       <div className="health-grid">
-        <HealthGoalsCard
-          goal={goal}
-          checkIns={checkIns}
-          today={today}
-          onUpdate={handleGoalUpdate}
-        />
         <div className="health-main">
           {goal ? (
             <TodayCheckInCard
@@ -337,7 +331,12 @@ export function HealthPage() {
           </div>
         </div>
 
-        
+        <HealthGoalsCard
+          goal={goal}
+          checkIns={checkIns}
+          today={today}
+          onUpdate={handleGoalUpdate}
+        />
 
         <MonthMatrixCard
           year={month.year}

@@ -9,6 +9,7 @@ from app.db import SessionLocal
 from app.defaults import ensure_defaults
 from app.routers import (
     automation,
+    auth,
     calendar,
     chat,
     focus_sessions,
@@ -54,6 +55,7 @@ app.include_router(life.router)
 app.include_router(review.router)
 app.include_router(automation.router)
 app.include_router(chat.router)
+app.include_router(auth.router)
 
 
 @app.get("/api/health")

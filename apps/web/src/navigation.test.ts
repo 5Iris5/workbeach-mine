@@ -29,22 +29,20 @@ describe('navigation', () => {
     expect(life?.items.map((item) => item.label)).toEqual(['健康', '生活', '灵感'])
   })
 
-  it('puts 知识库 after 自动化 under AUTOMATIC', () => {
-    const work = navGroups.find((group) => group.index === '04')
-    expect(work?.label).toBe('AUTOMATIC')
-    expect(work?.items.map((item) => item.label)).toEqual([
+  it('puts 记忆 after 知识库 under AUTOMATIC', () => {
+    const automatic = navGroups.find((group) => group.index === '04')
+    expect(automatic?.label).toBe('AUTOMATIC')
+    expect(automatic?.items.map((item) => item.label)).toEqual([
       '自动化',
       '知识库',
+      '记忆',
     ])
   })
 
-  it('puts 记忆 before 统计复盘 under Efficiency', () => {
+  it('keeps only 统计复盘 under Efficiency', () => {
     const efficiency = navGroups.find((group) => group.index === '05')
     expect(efficiency?.label).toBe('Efficiency')
-    expect(efficiency?.items.map((item) => item.label)).toEqual([
-      '记忆',
-      '统计复盘',
-    ])
+    expect(efficiency?.items.map((item) => item.label)).toEqual(['统计复盘'])
   })
 
   it('uses unique paths', () => {

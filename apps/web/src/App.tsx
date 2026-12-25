@@ -12,6 +12,8 @@ import { InspirationPage } from './features/inspiration/InspirationPage'
 import { CalendarPage } from './features/calendar/CalendarPage'
 import { AnnualGoalsPage } from './features/calendar/AnnualGoalsPage'
 import { ReviewPage } from './features/review/ReviewPage'
+import { AuthGate } from './features/auth/AuthGate'
+import { SettingsPage } from './features/settings/SettingsPage'
 import { navGroups, settingsItem } from './navigation'
 
 export default function App() {
@@ -24,34 +26,38 @@ export default function App() {
       item.path !== '/life' &&
       item.path !== '/inspiration' &&
       item.path !== '/calendar' &&
-      item.path !== '/review',
+      item.path !== '/review' &&
+      item.path !== '/settings',
   )
 
   return (
-    <Routes>
-      <Route element={<AppShell />}>
-        <Route path="/" element={<Navigate to="/today" replace />} />
-        <Route path="/today" element={<TodayPage />} />
-        <Route path="/chat" element={<ChatPage />} />
-        <Route path="/learning" element={<LearningPage />} />
-        <Route path="/health" element={<HealthPage />} />
-        <Route path="/life" element={<LifePage />} />
-        <Route path="/life/edit" element={<LifeEditorPage />} />
-        <Route path="/life/edit/:id" element={<LifeEditorPage />} />
-        <Route path="/life/:id" element={<LifeArticlePage />} />
-        <Route path="/inspiration" element={<InspirationPage />} />
-        <Route path="/calendar" element={<CalendarPage />} />
-        <Route path="/calendar/goals" element={<AnnualGoalsPage />} />
-        <Route path="/review" element={<ReviewPage />} />
-        {routes.map((item) => (
-          <Route
-            key={item.path}
-            path={item.path}
-            element={<PlaceholderPage />}
-          />
-        ))}
-        <Route path="*" element={<Navigate to="/today" replace />} />
-      </Route>
-    </Routes>
+    <AuthGate>
+      <Routes>
+        <Route element={<AppShell />}>
+          <Route path="/" element={<Navigate to="/today" replace />} />
+          <Route path="/today" element={<TodayPage />} />
+          <Route path="/chat" element={<ChatPage />} />
+          <Route path="/learning" element={<LearningPage />} />
+          <Route path="/health" element={<HealthPage />} />
+          <Route path="/life" element={<LifePage />} />
+          <Route path="/life/edit" element={<LifeEditorPage />} />
+          <Route path="/life/edit/:id" element={<LifeEditorPage />} />
+          <Route path="/life/:id" element={<LifeArticlePage />} />
+          <Route path="/inspiration" element={<InspirationPage />} />
+          <Route path="/calendar" element={<CalendarPage />} />
+          <Route path="/calendar/goals" element={<AnnualGoalsPage />} />
+          <Route path="/review" element={<ReviewPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          {routes.map((item) => (
+            <Route
+              key={item.path}
+              path={item.path}
+              element={<PlaceholderPage />}
+            />
+          ))}
+          <Route path="*" element={<Navigate to="/today" replace />} />
+        </Route>
+      </Routes>
+    </AuthGate>
   )
 }

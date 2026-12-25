@@ -2,19 +2,35 @@ from collections.abc import AsyncIterator
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.routing import APIRoute
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth import SESSION_COOKIE, verify_session_token
 from app.config import get_settings
 from app.db import get_session
 from app.defaults import ensure_defaults
+from app.models import User
 
 
-async def get_user_id(request: Request) -> str:
-    """从服务端配置/凭证推导当前用户，忽略客户端传入的任何 userId。"""
+async def get_user_id(
+    request: Request,
+    session: AsyncSession = Depends(get_session),
+) -> str:
+    """从服务端配置/会话凭证推导当前用户，忽略客户端传入的任何 userId。"""
     settings = get_settings()
-    if settings.auth_mode != "dev":
+    if settings.auth_mode == "dev":
+        return settings.dev_user_id
+    if settings.auth_mode != "cookie":
         raise HTTPException(status_code=401, detail="未实现登录凭证校验")
-    return settings.dev_user_id
+    if settings.session_signing_key is None:
+        raise HTTPException(status_code=503, detail="未配置 AUTH_SESSION_SECRET")
+    user_id = verify_session_token(request.cookies.get(SESSION_COOKIE), settings)
+    if user_id is None:
+        raise HTTPException(status_code=401, detail="未登录或登录已过期")
+    exists = await session.scalar(select(User.id).where(User.id == user_id).limit(1))
+    if exists is None:
+        raise HTTPException(status_code=401, detail="账号不存在或已失效")
+    return user_id
 
 
 async def get_ready_session(

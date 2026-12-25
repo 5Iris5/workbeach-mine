@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, Integer, JSON, String, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, Integer, JSON, PrimaryKeyConstraint, String, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -15,6 +15,20 @@ class Base(DeclarativeBase):
 class EntityMixin:
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     user_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class User(Base):
+    """登录账号：id 即所有业务表引用的 userId，与可变更的 username 解耦。"""
+
+    __tablename__ = "users"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    username: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    password_hash: Mapped[str] = mapped_column(String(200), nullable=False)
+    display_name: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    avatar_url: Mapped[str | None] = mapped_column(String, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
@@ -59,15 +73,25 @@ class MoodEntry(EntityMixin, Base):
     mood: Mapped[str] = mapped_column(String(16), nullable=False)
 
 
-class UserSettings(EntityMixin, Base):
+class UserSettings(Base):
     __tablename__ = "user_settings"
+    __table_args__ = (PrimaryKeyConstraint("id", "user_id"),)
 
+    id: Mapped[str] = mapped_column(String(36), nullable=False)
+    user_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     off_work_time: Mapped[str] = mapped_column(String(5), nullable=False, default="18:00")
 
 
-class Habit(EntityMixin, Base):
+class Habit(Base):
     __tablename__ = "habits"
+    __table_args__ = (PrimaryKeyConstraint("id", "user_id"),)
 
+    id: Mapped[str] = mapped_column(String(36), nullable=False)
+    user_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     icon: Mapped[str | None] = mapped_column(String(40), nullable=True)
     sort_order: Mapped[int | None] = mapped_column(Integer, nullable=True)
@@ -93,9 +117,14 @@ class HabitCheckIn(EntityMixin, Base):
     reason: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
 
-class HealthGoal(EntityMixin, Base):
+class HealthGoal(Base):
     __tablename__ = "health_goals"
+    __table_args__ = (PrimaryKeyConstraint("id", "user_id"),)
 
+    id: Mapped[str] = mapped_column(String(36), nullable=False)
+    user_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     sleep_time: Mapped[str] = mapped_column(String(5), nullable=False, default="23:30")
     sleep_time_updated_week: Mapped[str | None] = mapped_column(String(10), nullable=True)
     wake_time: Mapped[str] = mapped_column(String(5), nullable=False, default="09:00")
@@ -105,9 +134,14 @@ class HealthGoal(EntityMixin, Base):
     exercise_weight_kg: Mapped[float | None] = mapped_column(nullable=True)
 
 
-class FocusTopic(EntityMixin, Base):
+class FocusTopic(Base):
     __tablename__ = "focus_topics"
+    __table_args__ = (PrimaryKeyConstraint("id", "user_id"),)
 
+    id: Mapped[str] = mapped_column(String(36), nullable=False)
+    user_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     color: Mapped[str | None] = mapped_column(String(32), nullable=True)
     sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)

@@ -1,6 +1,10 @@
 import { API_PREFIX } from '../constants'
 
 export const API_ENDPOINTS = {
+  auth: `${API_PREFIX}/auth`,
+  authMe: `${API_PREFIX}/auth/me`,
+  authLogin: `${API_PREFIX}/auth/login`,
+  authLogout: `${API_PREFIX}/auth/logout`,
   tasks: `${API_PREFIX}/tasks`,
   chat: `${API_PREFIX}/chat`,
   chatSessions: `${API_PREFIX}/chat/sessions`,
